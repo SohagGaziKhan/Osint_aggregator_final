@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy · SoftInza OSINT</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <style>
+    body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 18px;color:var(--palette-light-text);background:var(--palette-light-bg)}
+    a{color:var(--palette-light-accent)}li{margin:8px 0}.notice{padding:12px 16px;background:var(--palette-light-card-alt);border-left:4px solid var(--palette-light-accent)}
+  
+    a{color:inherit;text-decoration:underline;text-underline-offset:3px}body{color:#000}
+    .notice{border-left-color:var(--palette-light-accent)}
+    @media (prefers-color-scheme:dark){body{background:var(--palette-dark-bg);color:#fff}.notice{background:var(--palette-dark-card);color:#fff}}
+  </style>
+</head>
+<body>
+  <p><a href="/">← Back</a></p>
+  <h1>Privacy Policy</h1>
+  <p class="notice">This general-use template is not legal advice. The service operator must confirm the actual host, retention, recipients, and legal requirements before publishing.</p>
+  <p>The service processes information needed to run domain and public-IP investigations, save account reports, enforce quotas, and protect the service.</p>
+  <h2>Information handled</h2>
+  <ul>
+    <li><strong>Investigation inputs and results:</strong> submitted domains/IP addresses, generated reports, findings, collector status, and limited error details. A public-data cache is kept for up to 24 hours. Signed-in accounts keep up to 30 reports; investigation, findings, collector-run, and scan records remain until the account is deleted.</li>
+    <li><strong>Account and session data:</strong> email, optional name, a scrypt password hash, and a hashed session token. Sessions expire after 14 days. Deleting an account removes its reports, scans, findings, investigations, jobs, and sessions; audit events can remain detached from the account for up to 90 days.</li>
+    <li><strong>Abuse-prevention and audit data:</strong> rate-limit counters use a server-salted hash of the client address. Audit records include a one-way hashed client address and limited action details (which can include a target domain); audit records are normally retained for 90 days. The host or reverse proxy may separately retain connection logs.</li>
+    <li><strong>Guest use:</strong> the current result is stored in the browser's session storage. The server still applies rate limits, records limited audit events, and may cache public results for up to 24 hours.</li>
+    <li><strong>Device storage:</strong> the app may store theme and saved dork-filter preferences in local storage. A signed-in session uses an HttpOnly, SameSite cookie.</li>
+  </ul>
+  <h2>Sources and sharing</h2>
+  <p>The submitted target may be sent to public data providers used by the enabled collectors, including RDAP, certificate-transparency and subdomain sources, RIPEstat, Shodan InternetDB, Wayback Machine, CISA, OpenPhish, GitHub, Wikidata, and abuse.ch. The target website receives ordinary HTTPS requests for website, TLS, and related checks. Optional external programs run only when installed and enabled by the operator. Review their terms and configure the service accordingly.</p>
+  <p>The app does not intentionally run advertising or analytics. A deployment operator, hosting provider, reverse proxy, or enabled third-party service may process additional connection data under its own policy.</p>
+  <h2>Contact</h2>
+  <p id="contact">No service contact address has been configured.</p>
+  <p><a href="/terms.html">Terms of Use</a></p>
+  <script>
+    fetch("/api/public/config").then((r) => r.json()).then((c) => {
+      if (c.contact && c.contact.email) document.getElementById("contact").textContent = "Contact: " + c.contact.email;
+    }).catch(() => { document.getElementById("contact").textContent = "Contact details could not be loaded."; });
+  </script>
+</body>
+</html>

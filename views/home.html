@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SoftInza OSINT · Public-data domain investigation</title>
+<meta name="description" content="Evidence-based domain and public IP investigation from public sources, with downloadable reports.">
+<link rel="stylesheet" href="/tokens.css">
+<style>
+:root{--bg:var(--palette-public-bg);--fg:var(--palette-public-text);--mut:var(--palette-public-muted);--card:var(--palette-public-card);--line:var(--palette-public-line);--acc:var(--palette-public-accent);--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--palette-public-bg-dark);--fg:var(--palette-public-text-dark);--mut:var(--palette-public-muted-dark);--card:var(--palette-public-card-dark);--line:var(--palette-public-line-dark);--acc:var(--palette-public-accent-dark);--on:#08101f}}
+*,*::before,*::after{box-sizing:inherit}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:var(--acc)}.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;color:var(--fg)}.brand img{height:28px;width:auto}
+nav{margin-left:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}nav a{text-decoration:none;color:var(--mut);font-size:14px}
+.launch{margin-top:22px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;max-width:620px}.launch label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.launch-row{display:flex;gap:8px}.launch input{flex:1;min-width:0;padding:12px 13px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}.launch button{cursor:pointer;white-space:nowrap}.launch-note{margin:8px 0 0;color:var(--mut);font-size:12px}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;background:var(--acc);color:var(--on)!important;text-decoration:none;font-weight:600;border:1px solid var(--acc)}
+.btn.ghost{background:transparent;color:var(--acc)!important}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.slides{display:flex;transition:transform .5s ease;will-change:transform}
+@media (prefers-reduced-motion:reduce){.slides{transition:none}html{scroll-behavior:auto}}
+.slide{min-width:100%;padding:56px 0 64px}.slide .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+.slide h1{font-size:clamp(26px,5vw,42px);line-height:1.15;margin:0 0 14px}.slide p{color:var(--mut);margin:0 0 20px;max-width:56ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.viz{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.viz svg{width:100%;height:auto;display:block}
+.viz figcaption{font-size:12px;color:var(--mut);margin-top:6px}
+.ctl{display:flex;justify-content:center;align-items:center;gap:10px;padding:0 0 18px}
+.ctl button{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:16px;cursor:pointer}
+.dot{width:12px!important;min-width:12px!important;min-height:12px!important;height:12px;padding:0;border-radius:50%}.dot[aria-current=true]{background:var(--acc)!important;border-color:var(--acc)!important}
+section{padding:48px 0}section h2{font-size:clamp(22px,3.5vw,30px);margin:0 0 8px}.lead{color:var(--mut);margin:0 0 24px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--mut);font-size:15px}
+ol.steps{counter-reset:s;list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}ol.steps li::before{content:counter(s);display:block;font-weight:700;color:var(--acc);font-size:22px}
+.note{background:var(--card);border-left:4px solid var(--acc);padding:14px 16px;border-radius:8px}
+footer{border-top:1px solid var(--line);padding:24px 0 calc(24px + env(safe-area-inset-bottom,0));color:var(--mut);font-size:14px}footer .wrap{display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:760px){.slide .wrap{grid-template-columns:1fr}.slide{padding:32px 0 40px}nav a.hide-sm{display:none}.launch-row{flex-direction:column}.launch button{width:100%}}
+
+/* design pass: text is black (light) / white (dark) only */
+:root{--mut:var(--fg)}
+a,nav a,.slide p,.lead,.card p,footer,footer a,.viz figcaption,ol.steps li::before{color:var(--fg)}
+.slide p,.lead,.card p,.viz figcaption,footer,nav a{opacity:.82}
+a{text-decoration:underline;text-underline-offset:3px}.brand,nav a,.btn{text-decoration:none}
+.btn.ghost{color:var(--fg)!important;border-color:var(--fg)}
+.btn{transition:transform .15s,box-shadow .15s}.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(31,95,214,.25)}
+/* Final white / black / red theme */
+html,body{background:#fff!important;color:#000!important}
+h1,h2,h3,h4,h5,h6{color:#b00000!important}
+.card,.viz,.launch{background:#fff!important;border-color:#d9d9d9!important;color:#000!important}
+.btn,.btn.ghost,.launch button,.ctl button{background:#000!important;color:#fff!important;border-color:#000!important}
+.btn:hover,.btn.ghost:hover,.launch button:hover,.ctl button:hover{background:#b00000!important;border-color:#b00000!important;color:#fff!important}
+.launch input{background:#fff!important;color:#000!important;border-color:#999!important}
+a{color:#b00000}
+</style></head><body>
+<header><div class="wrap"><a class="brand" href="/"><img id="logo" alt="" hidden><span id="brand">SoftInza OSINT</span></a>
+<nav aria-label="Primary"><a class="hide-sm" href="#features">Features</a><a class="hide-sm" href="#modules">Modules</a><a class="hide-sm" href="#how">How it works</a><a class="hide-sm" href="#contact">Contact</a><a href="/login">Optional sign in</a><a class="btn" href="/scan">Start as guest</a></nav></div></header>
+
+<main>
+<div class="hero" role="region" aria-roledescription="carousel" aria-label="Platform highlights" id="hero">
+ <div class="slides" id="slides">
+  <div class="slide" role="group" aria-roledescription="slide" aria-label="1 of 2"><div class="wrap"><div>
+    <h1>Investigate a domain from public data</h1>
+    <p>Enter a domain you own or are authorised to assess. The platform collects WHOIS/RDAP, DNS, certificates, subdomains, public IP context and website signals, and shows where each fact came from.</p>
+    <div class="cta"><a class="btn ghost" href="#features">Explore Features</a><a class="btn ghost" href="/login">Sign in to save reports</a></div>
+    <form class="launch" id="landingScan"><label for="landingDomain">Start a public-source investigation</label><div class="launch-row"><input id="landingDomain" name="domain" placeholder="example.com" autocomplete="url" autocapitalize="none" spellcheck="false" required><button class="btn" type="submit">Start investigation</button></div><p class="launch-note">No registration required for a temporary guest session. Use only a domain you own or are authorised to assess.</p></form></div>
+    <figure class="viz"><svg viewBox="0 0 320 170" role="img" aria-label="Illustration: a domain connected to DNS, subdomains and an IP"><g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"><path d="M160 85 80 35M160 85 80 135M160 85 240 35M160 85 240 135"/></g><g fill="var(--card)" stroke="var(--acc)" stroke-width="2"><circle cx="160" cy="85" r="26"/><circle cx="80" cy="35" r="16"/><circle cx="80" cy="135" r="16"/><circle cx="240" cy="35" r="16"/><circle cx="240" cy="135" r="16"/></g><g fill="currentColor" font-size="9" text-anchor="middle"><text x="160" y="88">domain</text><text x="80" y="38">DNS</text><text x="80" y="138">subs</text><text x="240" y="38">IP</text><text x="240" y="138">TLS</text></g></svg>
+    <figcaption>Illustrative diagram, not real data.</figcaption></figure></div></div>
+  <div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 2"><div class="wrap"><div>
+    <h1>From evidence to a report you can download</h1>
+    <p>Every finding keeps its source, time and confidence, and unverified signals are never presented as confirmed. Export the same investigation as Word, PDF or JSON.</p>
+    <div class="cta"><a class="btn" href="#how">Explore the Platform</a><a class="btn ghost" href="/login">Sign In</a></div></div>
+    <figure class="viz"><svg viewBox="0 0 320 170" role="img" aria-label="Illustration: evidence flowing into a report"><g fill="var(--card)" stroke="var(--acc)" stroke-width="2"><rect x="16" y="20" width="90" height="34" rx="6"/><rect x="16" y="68" width="90" height="34" rx="6"/><rect x="16" y="116" width="90" height="34" rx="6"/><rect x="214" y="40" width="90" height="90" rx="8"/></g><g fill="none" stroke="currentColor" opacity=".6" stroke-width="1.5"><path d="M106 37 214 70M106 85 214 85M106 133 214 100"/></g><g fill="currentColor" font-size="9" text-anchor="middle"><text x="61" y="41">Source A</text><text x="61" y="89">Source B</text><text x="61" y="137">Source C</text><text x="259" y="89">Report</text></g></svg>
+    <figcaption>Illustrative diagram, not real data.</figcaption></figure></div></div>
+ </div>
+ <div class="ctl"><button type="button" id="prev" aria-label="Previous slide">‹</button><button type="button" class="dot" data-i="0" aria-label="Slide 1"></button><button type="button" class="dot" data-i="1" aria-label="Slide 2"></button><button type="button" id="next" aria-label="Next slide">›</button><button type="button" id="pause" aria-label="Pause slideshow">❚❚</button></div>
+</div>
+
+<section id="features"><div class="wrap"><h2>Evidence-led public intelligence</h2><p class="lead">SoftInZa correlates public domain, infrastructure, company and historical signals into a single investigation workspace. Each result keeps its source, timestamp, confidence and availability state.</p>
+<div class="grid">
+<div class="card"><h3>Domain &amp; DNS</h3><p>RDAP/WHOIS registration, name servers, DNSSEC and DNS records.</p></div>
+<div class="card"><h3>Subdomains &amp; certificates</h3><p>Certificate-transparency and public sources, with takeover-risk hints that are labelled unverified.</p></div>
+<div class="card"><h3>IP &amp; infrastructure</h3><p>ASN, hosting context and exposed-service data from public indexes.</p></div>
+<div class="card"><h3>Email &amp; web security</h3><p>SPF, DMARC, DKIM selectors, CAA, security headers and cookie flags.</p></div>
+<div class="card"><h3>Company &amp; social links</h3><p>Profiles split into officially linked, strong match and unverified.</p></div>
+<div class="card"><h3>History &amp; threat feeds</h3><p>Wayback snapshots, phishing feeds, CISA KEV matching and lookalike domains.</p></div>
+<div class="card"><h3>Google dork builder</h3><p>Ready-made query links you open yourself. Results are not scraped.</p></div>
+<div class="card"><h3>Relationship graph</h3><p>Domain, subdomain, IP and provider links derived only from collected evidence.</p></div></div></div></section>
+
+<section id="how"><div class="wrap"><h2>How it works</h2><ol class="steps"><li><strong>Confirm scope</strong><br>Enter a public domain and confirm you are authorised.</li><li><strong>Collect</strong><br>Independent collectors run in parallel; one failure never hides the rest.</li><li><strong>Review evidence</strong><br>Each finding shows source, time, confidence and verification state.</li><li><strong>Export</strong><br>Download Word, PDF or JSON, and revisit saved reports.</li></ol></div></section>
+
+<section><div class="wrap"><div class="note"><strong>Free-first and responsible use.</strong> The core workflow needs no paid API. Availability depends on public sources, so a source can be unavailable and the report will say so rather than guess. Use it only on domains you own or are authorised to assess; it does not bypass access controls or perform intrusive scanning.</div></div></section>
+
+<section id="modules"><div class="wrap"><h2>Investigation workspace</h2><p class="lead">Every module has a dedicated evidence view. A source that cannot be checked is labelled unavailable or not assessable; it is never filled with guessed data.</p><div class="grid">
+<div class="card"><h3>01 Domain &amp; RDAP</h3><p>Registration, dates, registrar and status.</p></div><div class="card"><h3>02 DNS &amp; IP</h3><p>Records, addresses, ASN and hosting context.</p></div><div class="card"><h3>03 Subdomains</h3><p>Certificate transparency and passive discovery.</p></div><div class="card"><h3>04 Email &amp; Contacts</h3><p>Publicly published contacts with exact URLs.</p></div><div class="card"><h3>05 Company &amp; Brand</h3><p>Public organization and brand signals.</p></div><div class="card"><h3>06 Social Media</h3><p>Official links found on public pages.</p></div><div class="card"><h3>07 Historical</h3><p>Wayback snapshots and observable timeline.</p></div><div class="card"><h3>08 SSL &amp; Security</h3><p>TLS, headers, SPF, DMARC and DNSSEC.</p></div><div class="card"><h3>09 Technologies</h3><p>Public technology fingerprints and evidence.</p></div><div class="card"><h3>10 Google Dorking</h3><p>User-triggered query links only.</p></div><div class="card"><h3>11 OWASP mapping</h3><p>Evidence-based observations and limitations.</p></div><div class="card"><h3>12 DNS Security</h3><p>Defensive configuration indicators.</p></div><div class="card"><h3>13 CVE Intelligence</h3><p>Public matches requiring version verification.</p></div><div class="card"><h3>14 Relationship Graph</h3><p>Evidence-backed entity relationships.</p></div><div class="card"><h3>15 Evidence</h3><p>Source, method, confidence and status.</p></div><div class="card"><h3>16 Reports</h3><p>Registered users can save and export reports.</p></div></div></div></section>
+<section id="evidence"><div class="wrap"><h2>Evidence you can check</h2><p class="lead">Findings carry their source, time and confidence. Third-party index data is labelled unverified, and a failed collector is reported as failed, not as an empty result.</p>
+<div class="grid"><figure class="viz"><svg viewBox="0 0 320 120" role="img" aria-label="Illustration of an evidence row"><rect x="8" y="12" width="304" height="96" rx="8" fill="var(--card)" stroke="var(--line)"/><g fill="currentColor" font-size="10"><text x="20" y="38">Finding: example value</text><text x="20" y="60">Source: public DNS · collected: time</text><text x="20" y="82">Confidence: High · unverified: no</text></g></svg><figcaption>Illustrative layout, not real data.</figcaption></figure>
+<figure class="viz"><svg viewBox="0 0 320 120" role="img" aria-label="Illustration of a relationship graph"><g stroke="currentColor" opacity=".5"><path d="M160 60 70 25M160 60 70 95M160 60 250 30M160 60 250 90"/></g><g fill="var(--card)" stroke="var(--acc)" stroke-width="2"><circle cx="160" cy="60" r="14"/><circle cx="70" cy="25" r="9"/><circle cx="70" cy="95" r="9"/><circle cx="250" cy="30" r="9"/><circle cx="250" cy="90" r="9"/></g></svg><figcaption>Relationship graph preview, illustrative. Real graphs use only collected evidence.</figcaption></figure>
+<figure class="viz"><svg viewBox="0 0 320 120" role="img" aria-label="Illustration of a report page"><rect x="100" y="8" width="120" height="104" rx="4" fill="var(--card)" stroke="var(--line)"/><g fill="currentColor" opacity=".35"><rect x="112" y="22" width="60" height="6"/><rect x="112" y="40" width="96" height="4"/><rect x="112" y="52" width="90" height="4"/><rect x="112" y="64" width="96" height="4"/><rect x="112" y="76" width="70" height="4"/></g></svg><figcaption>Word, PDF and JSON exports. Illustrative.</figcaption></figure></div></div></section>
+<section id="contact"><div class="wrap"><h2>Need help with your website?</h2><p class="lead">Questions or problems with a website, or want to build a website, web app or digital product.</p>
+<div id="contactBox" class="cta"></div><p id="contactNone" class="lead" hidden>Contact details have not been configured for this installation yet.</p></div></section>
+</main>
+<footer><div class="wrap"><span id="foot">SoftInza OSINT</span><a href="/login">Sign in</a><a href="#features">Features</a><a href="#how">How it works</a></div></footer>
+
+<script>
+(function () {
+  var cur = 0, n = 2, timer = null, paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var el = document.getElementById('slides'), pb = document.getElementById('pause');
+  function go(i) { cur = (i + n) % n; el.style.transform = 'translateX(' + (-100 * cur) + '%)';
+    document.querySelectorAll('.dot').forEach(function (d) { d.setAttribute('aria-current', String(+d.dataset.i === cur)); }); }
+  function tick() { clearInterval(timer); if (!paused) timer = setInterval(function () { go(cur + 1); }, 7000); pb.textContent = paused ? '▶' : '❚❚'; pb.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow'); }
+  document.getElementById('prev').onclick = function () { go(cur - 1); tick(); };
+  document.getElementById('next').onclick = function () { go(cur + 1); tick(); };
+  document.querySelectorAll('.dot').forEach(function (d) { d.onclick = function () { go(+d.dataset.i); tick(); }; });
+  pb.onclick = function () { paused = !paused; tick(); };
+  var x0 = null, h = document.getElementById('hero');
+  h.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  h.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); tick(); } x0 = null; }, { passive: true });
+  go(0); tick();
+  fetch('/api/public/config').then(function (r) { return r.json(); }).then(function (c) {
+    document.getElementById('brand').textContent = c.brand; document.getElementById('foot').textContent = c.brand + ' - ' + c.tagline; document.title = c.brand + ' · Public-data domain investigation';
+    if (c.logoUrl) { var l = document.getElementById('logo'); l.src = c.logoUrl; l.hidden = false; }
+    [['terms', 'Terms'], ['privacy', 'Privacy']].forEach(function (k) { if (c.legal && c.legal[k[0]]) { var a = document.createElement('a'); a.href = c.legal[k[0]]; a.rel = 'noopener'; a.textContent = k[1]; document.querySelector('footer .wrap').appendChild(a); } });
+    var launch = document.getElementById('landingScan');
+    launch.addEventListener('submit', function (e) { e.preventDefault(); var domain = document.getElementById('landingDomain').value.trim(); if (domain) window.location.href = '/scan?domain=' + encodeURIComponent(domain); });
+    var b = document.getElementById('contactBox'), any = false;
+    if (c.contact.url) { var a = document.createElement('a'); a.className = 'btn'; a.href = c.contact.url; a.rel = 'noopener'; a.textContent = c.contact.text || 'Contact us'; b.appendChild(a); any = true; }
+    if (c.contact.email) { var m = document.createElement('a'); m.className = 'btn ghost'; m.href = 'mailto:' + c.contact.email; m.textContent = c.contact.email; b.appendChild(m); any = true; }
+    document.getElementById('contactNone').hidden = any;
+  }).catch(function () { document.getElementById('contactNone').hidden = false; });
+})();
+</script></body></html>

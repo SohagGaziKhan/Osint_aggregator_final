@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OSINT Aggregator — Passive Recon Tool</title>
+<link rel="stylesheet" href="/tokens.css" />
+<style>
+  :root { --bg:var(--palette-dark-bg); --bg2:var(--palette-dark-bg-alt); --card:var(--palette-dark-card); --card2:var(--palette-dark-card-alt); --line:var(--palette-dark-line); --tx:var(--palette-dark-text); --mut:var(--palette-dark-muted); --acc:var(--palette-dark-accent); --acc2:var(--palette-dark-accent-alt); --ok:var(--palette-dark-ok); --warn:var(--palette-dark-warn); --bad:var(--palette-dark-bad); --r:14px; }
+  [data-theme="light"] { --bg:var(--palette-light-bg); --bg2:var(--palette-light-bg-alt); --card:var(--palette-light-card); --card2:var(--palette-light-card-alt); --line:var(--palette-light-line); --tx:var(--palette-light-text); --mut:var(--palette-light-muted); --acc:var(--palette-light-accent); --acc2:var(--palette-light-accent-alt); --ok:var(--palette-light-ok); --warn:var(--palette-light-warn); --bad:var(--palette-light-bad); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { font-family: Inter, 'Segoe UI', system-ui, sans-serif; background: radial-gradient(1100px 480px at 50% -8%, rgba(124,140,255,.20), transparent), var(--bg); color: var(--tx); min-height: 100vh; line-height: 1.5; }
+  .container { max-width: 980px; margin: 0 auto; padding: 0 18px 40px; }
+  header.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+  .logo { font-weight: 800; font-size: 18px; } .logo span { color: var(--acc); }
+  .hero { text-align: center; padding: 24px 0 18px; }
+  h1 { font-size: clamp(26px, 5vw, 40px); line-height: 1.15; font-weight: 800; margin-bottom: 10px; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--acc), var(--acc2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p.subtitle { color: var(--mut); max-width: 640px; margin: 0 auto 8px; }
+  .card, .section { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+  .form { max-width: 740px; margin: 0 auto 14px; }
+  label.f { display: block; font-size: 13px; color: var(--mut); margin-bottom: 6px; }
+  .search-box { display: flex; gap: 10px; }
+  input[type="text"] { flex: 1; min-width: 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--tx); font-size: 16px; }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  button { padding: 13px 22px; border-radius: 12px; border: 0; background: linear-gradient(135deg, var(--acc), #5b6bff); color: #fff; font-weight: 700; cursor: pointer; font-size: 15px; transition: transform .08s, opacity .2s; }
+  button:hover { opacity: .92; } button:active { transform: scale(.98); } button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost { background: var(--card2); border: 1px solid var(--line); color: var(--tx); padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+  .consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--mut); margin: 12px 2px 0; } .consent input { margin-top: 3px; accent-color: var(--acc); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--mut); }
+  .pill, .tag { display: inline-block; padding: 3px 11px; border-radius: 99px; background: var(--card2); border: 1px solid var(--line); color: var(--tx); font-size: 12.5px; margin: 2px 4px 2px 0; }
+  .chip { cursor: pointer; user-select: none; } .chip.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .notice { max-width: 740px; margin: 0 auto 18px; background: rgba(251,191,36,.10); border: 1px solid rgba(251,191,36,.35); color: var(--warn); padding: 11px 14px; border-radius: 10px; font-size: 13px; }
+  #exportBar { display: none; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; } #exportBar button { padding: 9px 14px; font-size: 13.5px; }
+  .loading { display: none; text-align: center; color: var(--mut); padding: 22px; } .spin { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--acc); border-radius: 50%; margin: 0 auto 10px; animation: sp 1s linear infinite; } @keyframes sp { to { transform: rotate(360deg); } }
+  .error { display: none; background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.4); color: var(--bad); padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; }
+  .stats { display: none; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; } .sv { font-size: 22px; font-weight: 800; } .sk { font-size: 12px; color: var(--mut); }
+  .stat.bad .sv { color: var(--bad); } .stat.warn .sv { color: var(--warn); } .stat.ok .sv { color: var(--ok); }
+  .nav { display: none; position: sticky; top: 0; z-index: 5; gap: 4px; flex-wrap: nowrap; overflow-x: auto; padding: 10px 0; background: var(--bg); margin-bottom: 8px; scrollbar-width: thin; } .nav a { white-space: nowrap; }
+  .section { display: none; margin-bottom: 14px; } .section h2 { font-size: 16.5px; margin-bottom: 12px; }
+  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 4px 14px; font-size: 14px; padding: 5px 0; border-bottom: 1px solid var(--line); } .kv:last-child { border-bottom: 0; }
+  .kv .k { color: var(--mut); } .kv .v { word-break: break-word; }
+  ul.plain { list-style: none; font-size: 13.5px; } ul.plain li { padding: 5px 0; border-bottom: 1px solid var(--line); word-break: break-all; }
+  a { color: var(--acc); text-decoration: none; } a:hover { text-decoration: underline; } a.pill { color: var(--tx); }
+  .chips { margin-bottom: 10px; }
+  .dork-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg2); border: 1px solid var(--line); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+  .dork-item .dl { font-weight: 600; font-size: 14px; } .dork-item code { display: block; font-size: 12px; color: var(--mut); word-break: break-all; margin-top: 2px; } .da { display: flex; gap: 6px; align-items: center; flex-shrink: 0; flex-wrap: wrap; }
+  footer { text-align: center; margin: 30px 0 10px; color: var(--mut); font-size: 13px; }
+  /* long URLs/values must wrap instead of widening the page */
+  .view { overflow-wrap: anywhere; } .view .pill, .view button { overflow-wrap: normal; }
+  @media (max-width: 640px) { .search-box { flex-direction: column; } .kv { grid-template-columns: 1fr; } .dork-item { flex-direction: column; align-items: stretch; } }
+  @media print { :root { --bg:#fff; --bg2:#fff; --card:#fff; --card2:#fff; --tx:#000; --mut:#333; --line:#ccc; } body { background: #fff; } header.top, .hero, .form, .notice, #exportBar, .nav, .loading, footer { display: none !important; } .section, .stat { box-shadow: none; break-inside: avoid; } }
+  .modgrid { display: none; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .mod { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 11px; background: var(--card); border: 1px solid var(--line); color: var(--tx); font-size: 12.5px; }
+  .mod:hover { text-decoration: none; border-color: var(--acc); } .mn { font-weight: 800; color: var(--acc); } .mname { flex: 1; line-height: 1.2; } .ms { font-size: 11px; font-weight: 700; }
+  .mod.ok .ms, .badge.ok { color: var(--ok); } .mod.warn .ms, .badge.warn { color: var(--warn); } .mod.na .ms, .badge.na { color: var(--bad); } .mod.loading .ms, .badge.loading { color: var(--acc2); }
+  .mod.loading { animation: pulse 1.2s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .55; } }
+  .badge { float: right; font-size: 11px; font-weight: 700; border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; background: var(--card2); }
+  .mnum { color: var(--acc); font-weight: 800; margin-right: 4px; } .src { font-size: 12px; color: var(--mut); margin: -6px 0 10px; }
+  details { border-bottom: 1px solid var(--line); padding: 6px 0; } summary { cursor: pointer; font-size: 14px; } details > div { font-size: 13px; color: var(--mut); margin: 6px 0 4px 18px; }
+  input[type="search"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); color: var(--tx); margin-bottom: 10px; font-size: 14px; }
+  .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; } .main { min-width: 0; }
+  .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 18px 14px; background: var(--card); border-right: 1px solid var(--line); overflow-y: auto; }
+  .sb-logo { font-weight: 800; font-size: 18px; padding: 4px 8px 14px; } .sb-logo span { color: var(--acc); }
+  .sb-link { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border-radius: 10px; background: none; border: 0; color: var(--tx); font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer; }
+  .sb-link:hover { background: var(--card2); text-decoration: none; } .sb-link.active { background: var(--acc); color: #fff; }
+  .sb-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--mut); margin: 14px 8px 4px; }
+  .cta { display: block; text-align: center; padding: 11px; border-radius: 10px; background: linear-gradient(135deg, var(--acc), #5b6bff); color: #fff; font-weight: 700; margin-top: 6px; } .cta:hover { text-decoration: none; opacity: .92; }
+  .sb-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--mut); padding-top: 14px; word-break: break-all; }
+  .view { display: none; } .view.on { display: block; } .menubtn { display: none; }
+  h1.vt { font-size: 26px; text-align: left; margin: 22px 0 6px; } p.subtitle2 { color: var(--mut); font-size: 14px; margin-bottom: 14px; } .gap { margin-bottom: 14px; }
+  .rrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); } .rrow:last-child { border-bottom: 0; }
+  .fgrp { display: grid; gap: 10px; max-width: 380px; margin-top: 12px; } .fmsg { font-size: 13px; min-height: 18px; }
+  input[type="password"], input[type="email"] { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); color: var(--tx); font-size: 15px; }
+  button.danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .sidebar { position: fixed; inset: 0 auto 0 0; width: 260px; height: 100%; transform: translateX(-100%); transition: transform .2s; z-index: 30; } .sidebar.open { transform: none; } .menubtn { display: inline-flex; margin: 10px 0 0 14px; } }
+  @media print { .sidebar, .menubtn { display: none !important; } .layout { display: block; } }
+  .modetabs { display: flex; gap: 6px; max-width: 740px; margin: 0 auto 12px; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+  .modetabs button { flex: 1; background: none; color: var(--mut); padding: 9px 6px; font-size: 13.5px; } .modetabs button.on { background: var(--acc); color: #fff; }
+  .container { max-width: 1180px; }
+  .sidebar { box-shadow: 8px 0 28px rgba(0,0,0,.08); }
+  .sb-logo { font-size: 19px; letter-spacing: -.03em; }
+  .main { background: linear-gradient(180deg, rgba(124,140,255,.035), transparent 320px); }
+  #view-dashboard .hero { text-align: left; padding: 34px 0 20px; }
+  #view-dashboard .hero h1 { max-width: 760px; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -.035em; }
+  #view-dashboard .hero .subtitle { margin: 0; max-width: 720px; }
+  .form { max-width: 860px; padding: 22px; }
+  .search-box input { min-height: 50px; }
+  .search-box button { min-height: 50px; padding-inline: 24px; }
+  .section { padding: 22px; border-radius: 16px; }
+  .section h2 { font-size: 18px; letter-spacing: -.015em; }
+  #whoisSection, #rdapSection, #subSection, #companySection { border-color: color-mix(in srgb, var(--acc) 40%, var(--line)); }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+  .summary-card { min-width: 0; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); }
+  .summary-card .sk { margin-bottom: 4px; }
+  .summary-card .sv { font-size: 17px; overflow-wrap: anywhere; }
+  .summary-card .sv.small { font-size: 13px; font-weight: 650; }
+  .section-intro { color: var(--mut); font-size: 13px; margin: -4px 0 14px; }
+  .tag { line-height: 1.5; }
+  .tag.good { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); }
+  .tag.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+  .tag.info { color: var(--acc); }
+  .sub-toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) 190px auto; gap: 10px; align-items: center; margin: 12px 0; }
+  .sub-toolbar input, .sub-toolbar select { margin: 0; min-height: 42px; }
+  .sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .sub-card { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); padding: 13px; }
+  .sub-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .sub-name { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .sub-meta { color: var(--mut); font-size: 12px; margin-top: 8px; line-height: 1.7; }
+  .sub-meta .tag { margin-top: 3px; }
+  .company-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 12px; }
+  .company-heading h3 { font-size: 21px; line-height: 1.25; overflow-wrap: anywhere; }
+  .company-description { color: var(--mut); margin-top: 5px; max-width: 75ch; }
+  .company-mark { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 12px; padding: 8px 11px; background: var(--bg2); }
+  .company-mark .tag { margin: 0; }
+  .company-results { display: grid; gap: 12px; }
+  .company-result { border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); padding: 16px; }
+  .company-result h3 { margin-bottom: 4px; }
+  .company-result .websites { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .company-result .website-choice { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); }
+  .company-result .website-choice button { padding: 7px 10px; font-size: 12px; }
+  @media (max-width: 640px) {
+    .section { padding: 16px; }
+    .sub-toolbar { grid-template-columns: 1fr; }
+    .company-heading { flex-direction: column-reverse; }
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* ===================== DESIGN PASS (visual only) ===================== */
+  /* 1. Text is strictly black (light mode) / white (dark mode) */
+  :root { --mut: var(--tx); }
+  [data-theme="light"] { --mut: var(--tx); }
+  :root { --tx: #ffffff; }
+  [data-theme="light"] { --tx: #000000; }
+  a, a:hover, .mnum, .mn, .src, .sk, .kv .k, label.f, .consent, .meta, .sb-sec, .sb-foot, p.subtitle, p.subtitle2, .section-intro,
+  .tag.good, .tag.warn, .tag.info, .stat.bad .sv, .stat.warn .sv, .stat.ok .sv, .mod.ok .ms, .mod.warn .ms, .mod.na .ms, .mod.loading .ms,
+  .badge.ok, .badge.warn, .badge.na, .badge.loading, .notice, .error, .fmsg, .logo span, .sb-logo span, footer, footer a, .dork-item code { color: var(--tx) !important; }
+  a { text-decoration: underline; text-underline-offset: 3px; }
+  .sb-link, .sb-link:hover { text-decoration: none; }
+  .src, .sk, .kv .k, label.f, .consent, .meta, .sb-foot, p.subtitle, p.subtitle2, .section-intro, .dork-item code { opacity: .78; }
+  button.ghost, .chip, .pill, .tag { color: var(--tx); }
+  /* statuses keep their colour as a marker, not as text */
+  .notice { border-left: 4px solid var(--warn); } .error { border-left: 4px solid var(--bad); }
+  .tag.good { border-left: 3px solid var(--ok); } .tag.warn { border-left: 3px solid var(--warn); }
+  .stat.bad, .mod.na { border-left: 4px solid var(--bad); } .stat.warn, .mod.warn { border-left: 4px solid var(--warn); } .stat.ok, .mod.ok { border-left: 4px solid var(--ok); }
+  h1 em { background: none; -webkit-text-fill-color: currentColor; color: inherit; }
+  /* text sitting on the accent colour stays white in both modes */
+  .sb-link.active, .sb-link.active .caret, .chip.on, .modetabs button.on, .cta, button:not(.ghost):not(.sb-link):not(.on-reset) { color: #fff !important; }
+  .modetabs button:not(.on), .tabs button:not(.on) { color: var(--tx) !important; background: none; }
+  [data-theme="light"] .sb-link.active { color: #fff !important; }
+
+  /* 2. App shell: sidebar on the left, every page's content beside it */
+  .layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); align-items: start; min-height: 100vh; }
+  .sidebar { width: 264px; position: sticky; top: 0; height: 100vh; z-index: 20; }
+  .main { min-width: 0; width: 100%; }
+  .main > .view > .container, .main > .view > .container { max-width: 1120px; margin: 0 auto; padding: 8px 28px 48px; }
+  h1.vt { margin: 28px 0 6px; font-size: 28px; letter-spacing: -.02em; }
+  .card h2 { font-size: 18px; margin-bottom: 10px; letter-spacing: -.01em; }
+  .card h3, .section h3 { font-size: 15px; margin: 16px 0 6px; }
+  .card p + p { margin-top: 8px; }
+  .card ul { padding-left: 20px; } .card li { margin: 4px 0; }
+
+  /* sidebar spacing and footer */
+  .sidebar { gap: 2px; }
+  .sb-link { padding: 9px 12px; font-size: 14px; border-radius: 10px; transition: background .18s, transform .18s, box-shadow .18s; position: relative; }
+  .sb-link:hover { background: var(--card2); transform: translateX(3px); }
+  .sb-foot { opacity: 1; margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; }
+  .sb-foot > span { opacity: .78; }
+
+  /* 3. Scan Center: hover effect + compact submenu */
+  #scGroup { overflow: hidden; justify-content: flex-start; isolation: isolate; }
+  #scGroup::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 20%, rgba(124,140,255,.35) 50%, transparent 80%); transform: translateX(-120%); transition: transform .55s ease; }
+  #scGroup:hover { transform: translateX(3px); box-shadow: 0 6px 18px rgba(79,93,245,.28); background: var(--card2); }
+  #scGroup:hover::before { transform: translateX(120%); }
+  #scGroup:hover .caret { transform: translateY(1px); }
+  #scGroup .caret { margin-left: auto; font-size: 12px; transition: transform .25s; display: inline-block; }
+  #scGroup[aria-expanded="true"] .caret { transform: rotate(180deg); }
+  #scGroup[aria-expanded="true"]:hover .caret { transform: rotate(180deg) translateY(-1px); }
+  #scList { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 6px 18px; padding-left: 10px; border-left: 2px solid var(--line); }
+  #scList[hidden] { display: none; }
+  #scList:not([hidden]) { animation: scOpen .22s ease-out; }
+  @keyframes scOpen { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  #scList .sb-link { padding: 6px 10px; font-size: 12.5px; font-weight: 500; line-height: 1.3; border-radius: 8px; }
+  #scList .sb-link:hover { background: var(--card2); box-shadow: inset 3px 0 0 var(--acc); transform: translateX(2px); }
+
+  /* 4. Controls, tables, charts */
+  select { font: inherit; font-size: 14px; color: var(--tx); background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 28px 6px 10px; cursor: pointer; }
+  select option { color: var(--tx); background: var(--card); }
+  #ovDays { margin-left: 10px; vertical-align: middle; font-weight: 500; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+  table.tbl th { text-align: left; font-weight: 700; padding: 9px 14px 9px 0; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  table.tbl td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  table.tbl tr:last-child td { border-bottom: 0; }
+  #wsTabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  #wsTabs .chip { padding: 7px 14px; font-size: 13px; }
+  #wsBody { padding: 22px; }
+  #wsBody .da button { margin: 0; }
+  #ovCards { display: flex; flex-wrap: wrap; gap: 22px 34px; }
+  #ovChart rect { fill: var(--tx); opacity: .85; } #ovChart text { fill: var(--tx); }
+  .rrow .da { flex-wrap: nowrap; }
+  input[type="text"], input[type="search"], input[type="password"], input[type="email"] { color: var(--tx); }
+  ::placeholder { color: var(--tx); opacity: .5; }
+
+  /* fixes: active menu item keeps its fill on hover; chart empty-state not clipped */
+  .sb-link.active, .sb-link.active:hover { background: var(--acc); transform: none; box-shadow: none; }
+  #ovChart { padding-top: 6px; } #ovChart .src { margin: 0; }
+
+  /* fixes: tab text colour specificity, no underline on chip/card links */
+  #modeTabs button:not(.on) { color: var(--tx) !important; background: none; }
+  #modeTabs button.on { color: #fff !important; }
+  a.mod, a.mod:hover, .nav a, .nav a:hover, a.pill, a.pill:hover, a.cta, a.sb-link, a.btn { text-decoration: none; }
+  footer { padding-top: 24px; }
+
+  /* fixes: table cells must not break words mid-letter */
+  table.tbl th, table.tbl td { overflow-wrap: break-word; word-break: normal; }
+  table.tbl td { min-width: 70px; }
+
+  /* mobile: sidebar becomes a drawer again */
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: fixed; width: 272px; height: 100%; }
+    .main > .view > .container { padding: 8px 16px 40px; }
+  }
+
+  /* Final white / black / red theme */
+  html, body, .main, .view { background: #fff !important; color: #000 !important; }
+  h1, h2, h3, h4, h5, h6, .logo, .sb-logo { color: #000 !important; }
+  h1 em { color: #000 !important; -webkit-text-fill-color: #000 !important; }
+  .layout { display: block !important; min-height: 100vh; }
+  .sidebar { position: fixed !important; left: 0; top: 0; bottom: 0; width: 264px; height: 100vh; height: 100dvh; overflow-y: auto; background: #fff !important; color: #000 !important; border-right: 1px solid #d9d9d9 !important; box-shadow: 4px 0 16px rgba(0,0,0,.06); }
+  #scanCenterNav { flex-direction: column; gap: 2px; }
+  #scanCenterNav:not([hidden]) { display: flex; }
+  #wsTabs { display: none !important; }
+  .module-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; margin-bottom: 8px; }
+  .module-actions button { white-space: nowrap; }
+  .dashboard-secondary { display: none !important; }
+  /* Scan page visual refinement */
+  body { background: #fff !important; }
+  .main { padding: 0 0 48px; }
+  #view-dashboard .container { max-width: 1160px; padding: 0 36px 48px; }
+  #view-dashboard .hero { background: #fafafa !important; border: 1px solid #e5e5e5; border-radius: 18px; padding: 32px 34px 28px; margin-top: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.04); }
+  #view-dashboard .hero h1 { max-width: 760px; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; margin-bottom: 12px; letter-spacing: -.045em; }
+  #view-dashboard .hero .subtitle { max-width: 680px; color: #4b4b4b !important; font-size: 15px; }
+  #modeTabs { max-width: none; margin: 18px 0 12px; background: #fff !important; border: 1px solid #d8d8d8; border-radius: 12px; padding: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.04); }
+  #modeTabs button { min-height: 42px; border-radius: 9px; }
+  #scanForm, #ipForm, #coForm { max-width: none; margin: 0 0 14px; padding: 22px 24px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+  #scanForm > .f, #ipForm > .f, #coForm > .f { color: #000 !important; font-size: 14px; margin-bottom: 8px; }
+  .search-box { align-items: stretch; gap: 10px; }
+  .search-box input { min-height: 48px; border-color: #bdbdbd !important; }
+  .search-box button { min-width: 138px; min-height: 48px; border-radius: 9px; }
+  .consent { padding-top: 10px; border-top: 1px solid #ededed; line-height: 1.45; }
+  .meta { padding-top: 4px; }
+  .meta .pill { background: #fff !important; border-color: #bdbdbd !important; }
+  #exportBar { padding: 12px 14px; background: #fafafa; border: 1px solid #e2e2e2; border-radius: 12px; }
+  #exportBar button { border-radius: 8px; padding: 10px 13px; font-size: 13px; }
+  #stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+  #stats .stat { background: #fff !important; border: 1px solid #dedede; border-radius: 12px; padding: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.04); }
+  #stats .sv { font-size: 21px; color: #000 !important; }
+  #stats .sk { color: #555 !important; margin-top: 3px; }
+  #modgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 18px; }
+  #modgrid .mod { min-height: 48px; background: #fff !important; border: 1px solid #dedede; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,.03); }
+  #modgrid .mod:hover { border-color: #000 !important; transform: translateY(-1px); }
+  #nav { display: none !important; }
+  #riskSection { margin-top: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.05); }
+  @media (max-width: 900px) { #stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } #modgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { #view-dashboard .container { padding: 0 16px 36px; } #view-dashboard .hero { padding: 24px 20px; margin-top: 14px; } #stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } #modgrid { grid-template-columns: 1fr; } .search-box { flex-direction: column; } .search-box button { width: 100%; } }
+  .main { width: calc(100% - 264px); margin-left: 264px; background: #fff !important; }
+  .main > .view > .container { width: 100%; max-width: 1180px; }
+  /* Keep the main scan page concise; detailed modules remain available in Scan Center. */
+  #view-dashboard .section:not(#riskSection) { display: none !important; }
+  .card, .section, .stat, .hero, .form, .notice, .loading, .company-result, .rrow, .dork-item, .mod, .search-box { background: #fff !important; border-color: #d9d9d9 !important; color: #000 !important; }
+  .sb-link, .sb-link:hover { color: #000 !important; background: #fff !important; background-image: none !important; box-shadow: none !important; }
+  .sb-link.active { color: #fff !important; background: #000 !important; }
+  .account-subnav { display: flex; flex-direction: column; gap: 4px; margin: -2px 0 6px 18px; padding-left: 10px; border-left: 1px solid #000; }
+  .account-subnav .sb-link { padding: 8px 10px !important; font-size: 13px !important; }
+  #scGroup::before { display: none !important; }
+  #scList { margin: 0 !important; padding: 0 !important; border: 0 !important; gap: 6px !important; }
+  #scList .sb-link { padding: 10px 12px !important; font-size: 14px !important; }
+  #scList .sb-link:hover { box-shadow: none !important; }
+  button, .btn, input[type="submit"], input[type="button"] { background: #000 !important; color: #fff !important; border-color: #000 !important; }
+  button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover { background: #000 !important; border-color: #000 !important; color: #fff !important; }
+  button.ghost, .modetabs button:not(.on), .tabs button:not(.on) { background: #000 !important; color: #fff !important; border-color: #000 !important; }
+  input, select, textarea { background: #fff !important; color: #000 !important; border-color: #999 !important; }
+  a, a:hover, .src, .sk, .kv .k, .subtitle2, .section-intro { color: #000 !important; }
+  .tag, .pill, .chip { color: #000 !important; background: #fff !important; border-color: #999 !important; }
+  .chip.on, .pill.on { color: #fff !important; background: #000 !important; }
+  @media (max-width: 860px) {
+    .layout { display: block !important; }
+    .sidebar { left: 0; transform: translateX(-100%); }
+    .sidebar.open { transform: none; }
+    .main { width: 100%; margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">Soft<span>Inza</span> · OSINT</div>
+  <button type="button" class="sb-link active" data-view="dashboard">🏠 Scan</button>
+  <div id="scanCenterNav" hidden>
+    <div id="scList" hidden><button type="button" class="sb-link" data-sc="domain">01 Domain Intelligence</button><button type="button" class="sb-link" data-sc="sub">02 Subdomain Intelligence</button><button type="button" class="sb-link" data-sc="mail">03 Email / FQDN Intelligence</button><button type="button" class="sb-link" data-sc="social">04 Social Intelligence</button><button type="button" class="sb-link" data-sc="hist">05 Historical Intelligence</button><button type="button" class="sb-link" data-sc="security">06 SSL &amp; Security</button><button type="button" class="sb-link" data-sc="technology">07 Technologies</button><button type="button" class="sb-link" data-sc="search">08 Search &amp; Dorks</button><button type="button" class="sb-link" data-sc="owasp">09 OWASP mapping</button><button type="button" class="sb-link" data-sc="dnssec">10 DNS Security</button><button type="button" class="sb-link" data-sc="cve">11 CVE Intelligence</button><button type="button" class="sb-link" data-sc="graph">12 Relationship Graph</button><button type="button" class="sb-link" data-sc="gdork">13 Google Dorking</button><button type="button" class="sb-link" data-sc="threat">14 Threat Intelligence</button><button type="button" class="sb-link" data-sc="evidence">15 Evidence</button><button type="button" class="sb-link" data-sc="reports">16 Reports</button></div>
+  </div>
+  <button type="button" class="sb-link" data-view="overview">📊 Dashboard</button>
+  <button type="button" class="sb-link auth-only" data-view="reports">📁 My Reports <span class="pill" id="repCount" style="margin-left:auto">0</span></button>
+  <button type="button" class="sb-link auth-only" data-view="account">👤 Account</button>
+  <div id="sbSoft" style="display:none"><div class="sb-sec">SoftInza</div><a class="sb-link" id="sbSite" target="_blank" rel="noopener noreferrer" style="display:none">🌐 Visit SoftInza</a><a class="cta" id="sbCta" target="_blank" rel="noopener noreferrer" style="display:none"></a></div>
+  <div class="sb-foot"><span id="sbUser"></span><button type="button" class="ghost" id="logoutBtn">Log out</button></div>
+</aside>
+<main class="main">
+<button type="button" class="ghost menubtn" id="menuBtn" aria-label="Open menu">☰ Menu</button>
+<div id="view-dashboard" class="view on">
+<div class="container">
+  <section class="hero">
+    <h1>Understand your domain through public evidence</h1>
+    <p class="subtitle">A clear, source-backed report bringing together registration, DNS, subdomains, company profile and historical signals.</p>
+  </section>
+
+  <div class="modetabs" id="modeTabs"><button type="button" class="on" data-mode="domain">Domain report</button><button type="button" data-mode="ip">IP lookup</button><button type="button" data-mode="company">Find a company's domain</button></div>
+
+  <form class="card form" id="scanForm" novalidate>
+    <label class="f" for="domainInput">Domain to analyse</label>
+    <div class="search-box">
+      <input type="text" id="domainInput" placeholder="example.com" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" />
+      <button type="submit" id="scanBtn">Run report</button>
+    </div>
+    <label class="consent"><input type="checkbox" id="consent" /><span>I own this domain or have permission to assess it, and I understand this tool only uses public sources.</span></label>
+    <label class="consent" id="bgWrap"><input type="checkbox" id="bgScan" /><span>Run in the background: the scan keeps going if I close this tab. I will find it under Background scans on the Dashboard.</span></label>
+    <div class="meta"><span id="rate" class="pill">Checking limit…</span><span id="note"></span><a href="#" class="pill" id="exMini">Try example.com</a></div>
+  </form>
+
+  <form class="card form" id="ipForm" style="display:none" novalidate>
+    <label class="f" for="ipInput">Public IP address (IPv4 or IPv6)</label>
+    <div class="search-box"><input type="text" id="ipInput" placeholder="203.0.113.10" autocomplete="off" spellcheck="false" /><button type="submit" id="ipBtn">Look up</button></div>
+    <label class="consent"><input type="checkbox" id="ipConsent" /><span>I own this IP address or have permission to assess it. This lookup uses public sources only and counts as one report.</span></label>
+    <div id="ipMsg" class="fmsg"></div>
+  </form>
+  <form class="card form" id="coForm" style="display:none" novalidate>
+    <label class="f" for="coInput">Company name</label>
+    <div class="search-box"><input type="text" id="coInput" placeholder="e.g. Cloudflare" autocomplete="off" /><button type="submit" id="coBtn">Find</button></div>
+    <div class="fmsg" style="color:var(--mut)">Looks the name up on Wikidata (free). Only companies with a Wikidata entry that lists an official website are found; it does not count as a report.</div>
+    <div id="coMsg" class="fmsg"></div>
+  </form>
+  <div class="card form" id="ipOut" style="display:none"></div>
+  <div class="card form" id="coOut" style="display:none"></div>
+
+  <div class="notice">Passive recon only: public databases plus normal HTTPS/TLS requests to the target's own website. No exploit or scanning traffic. Use only on domains you own or are authorised to test.</div>
+
+  <div id="exportBar"><button type="button" onclick="exportHtml()">⬇ HTML</button><button type="button" onclick="exportJson()">⬇ JSON</button><button type="button" onclick="exportDoc('docx')">⬇ Word report</button><button type="button" onclick="exportDoc('pdf')">⬇ PDF report</button><button type="button" onclick="window.print()">🖨 Print</button></div>
+
+  <div class="loading" id="loading"><div class="spin"></div>Gathering public data. This can take up to a minute…<div id="steps" class="chips" style="margin-top:12px"></div><div id="scanStat" class="src" style="margin-top:8px"></div><button type="button" class="ghost" id="cancelScan">Cancel scan</button></div>
+  <div class="error" id="error" role="alert"></div>
+  <div id="stats" class="stats"></div>
+  <div id="modgrid" class="modgrid" aria-label="Module status"></div>
+  <nav id="nav" class="nav" aria-label="Report sections"></nav>
+
+  <div class="section" id="riskSection">
+    <h2>🧾 Findings & Observed Changes</h2>
+    <div id="riskContent"></div>
+  </div>
+
+  <div class="section" id="dorkSection">
+    <h2>🔍 Google Dorks & Reviews</h2>
+    <div id="dorkContent"></div>
+  </div>
+
+  <div class="section" id="evidSection">
+    <h2>🧾 Evidence & Sources</h2>
+    <div id="evidContent"></div>
+  </div>
+
+  <div class="section" id="companySection">
+    <h2>🏢 Company & Brand Profile</h2>
+    <div id="companyContent"></div>
+  </div>
+
+  <div class="section" id="socialSection">
+    <h2>📣 Social Profiles (verified)</h2>
+    <div id="socialContent"></div>
+  </div>
+
+  <div class="section" id="invSection">
+    <h2>🗂️ Website Inventory & Metadata</h2>
+    <div id="invContent"></div>
+  </div>
+
+  <div class="section" id="whoisSection">
+    <h2>🌐 WHOIS</h2>
+    <div id="whoisContent"></div>
+  </div>
+
+  <div class="section" id="dnsSection">
+    <h2>📡 DNS Records</h2>
+    <div id="dnsContent"></div>
+  </div>
+
+  <div class="section" id="subSection">
+    <h2>🧩 Subdomains</h2>
+    <div id="subContent"></div>
+  </div>
+
+  <div class="section" id="siteSection">
+    <h2>🏢 Website Intelligence</h2>
+    <div id="siteContent"></div>
+  </div>
+
+  <div class="section" id="robotsSection">
+    <h2>🤖 robots.txt / sitemap.xml</h2>
+    <div id="robotsContent"></div>
+  </div>
+
+  <div class="section" id="rdapSection">
+    <h2>📜 RDAP (modern WHOIS)</h2>
+    <div id="rdapContent"></div>
+  </div>
+
+  <div class="section" id="ipSection">
+    <h2>🛰️ IP, ASN & Shodan InternetDB</h2>
+    <div id="ipContent"></div>
+  </div>
+
+  <div class="section" id="secSection">
+    <h2>🛡️ Security: Headers, SSL, SPF/DMARC</h2>
+    <div id="secContent"></div>
+  </div>
+
+  <div class="section" id="waybackSection">
+    <h2>🕰️ Wayback Machine</h2>
+    <div id="waybackContent"></div>
+  </div>
+
+  <div class="section" id="histSection">
+    <h2>📂 Historical URLs (Wayback)</h2>
+    <div id="histContent"></div>
+  </div>
+
+  <div class="section" id="typoSection">
+    <h2>🎭 Lookalike Domains</h2>
+    <div id="typoContent"></div>
+  </div>
+
+  <div class="section" id="threatSection">
+    <h2>☣️ Threat Intelligence & Reputation</h2>
+    <div id="threatContent"></div>
+  </div>
+
+  <div class="section" id="mediaSection">
+    <h2>🖼️ Image & Media</h2>
+    <div id="mediaContent"></div>
+  </div>
+
+  <div class="section" id="footSection">
+    <h2>💼 Public Professional Footprint</h2>
+    <div id="footContent"></div>
+  </div>
+
+  <div class="section" id="timeSection">
+    <h2>⏳ Timeline</h2>
+    <div id="timeContent"></div>
+  </div>
+
+  <div class="section" id="graphSection">
+    <h2>🕸️ Entity Relationship Graph</h2>
+    <div id="graphContent"></div>
+  </div>
+
+
+<footer>Built by Sohag Gazi Khan (SGK) — SoftInza OSINT Aggregator | Passive Recon Only · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
+</div></div>
+
+<div id="view-workspace" class="view"><div class="container">
+  <h1 class="vt">Scan Workspace</h1><p class="subtitle2" id="wsHead">Select a module from the fixed Scan Center sidebar.</p>
+  <div class="da" style="margin-bottom:8px"><button type="button" id="wsNew">New scan</button></div>
+  <div class="chips" id="wsTabs" role="tablist" style="flex-wrap:wrap"></div>
+  <div class="card gap" id="wsBody" style="overflow-x:auto"></div>
+</div></div>
+
+<div id="view-overview" class="view"><div class="container">
+  <h1 class="vt">Dashboard</h1><p class="subtitle2" id="ovNote">Your scan activity.</p>
+  <div id="ovCards" class="card gap dashboard-primary"></div>
+  <div class="card gap dashboard-primary"><h2>Scans per day (UTC) <select id="ovDays" aria-label="Time range"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option><option value="90">90 days</option></select></h2><div id="ovChart" style="overflow-x:auto"></div></div>
+  <div class="card gap dashboard-primary"><h2>Findings by severity (fresh scans)</h2><div id="ovSev"></div></div>
+  <div class="card gap dashboard-primary"><h2>Scans by overall risk</h2><div id="ovRisk"></div></div>
+  <div class="card gap dashboard-secondary"><h2>Module coverage (your latest saved reports)</h2><div id="ovCov"></div></div>
+  <div class="card gap dashboard-secondary"><h2>Background scans</h2><div id="ovJobs"></div></div>
+  <div class="card gap dashboard-primary"><h2>Latest findings</h2><div id="ovLF"></div></div>
+  <div class="card gap dashboard-primary"><h2>Recent reports</h2><div id="ovRR"></div></div>
+  <div class="card gap dashboard-secondary"><h2>Source health (all scans on this server)</h2><div id="ovSH"></div></div>
+  <div class="card gap dashboard-secondary"><h2>Module usage (collector runs)</h2><div id="ovMod"></div></div>
+  <div class="card gap dashboard-secondary"><h2>Source status</h2><div id="ovSrc"></div></div>
+  <div class="card gap dashboard-secondary"><h2>Recent failed tasks</h2><div id="ovFail"></div></div>
+  <div class="card gap dashboard-secondary"><h2>Recent activity log</h2><div id="ovAudit"></div></div>
+  <div class="card gap dashboard-secondary"><h2>Recent activity</h2><div id="ovRecent"></div></div>
+  <div class="da dashboard-primary"><button type="button" id="ovNew">New scan</button><button type="button" id="ovLatest">Open latest report</button></div>
+</div></div>
+
+<div id="view-reports" class="view"><div class="container">
+  <h1 class="vt">My Reports</h1><p class="subtitle2">Your last 30 reports are saved here automatically.</p>
+  <div class="card" id="reportsList">Loading…</div>
+</div></div>
+
+<div id="view-account" class="view"><div class="container">
+  <h1 class="vt">Account</h1>
+  <div class="card gap"><h2>Profile</h2><div id="acctInfo"></div>
+    <form id="nameForm" class="fgrp"><label class="f" for="acctName">Display name</label><input type="text" id="acctName" maxlength="60"><button type="submit">Save name</button><div id="nameMsg" class="fmsg"></div></form></div>
+  <div class="card gap"><h2>Usage</h2><div id="acctUsage"></div></div>
+  <div class="card gap"><h2>Change password</h2>
+    <form id="pwForm" class="fgrp"><input type="password" id="pwCur" placeholder="Current password" autocomplete="current-password" required><input type="password" id="pwNew" placeholder="New password (min 8 characters)" autocomplete="new-password" minlength="8" required><button type="submit">Change password</button><div id="pwMsg" class="fmsg"></div></form></div>
+  <div class="card gap"><h2>Delete account</h2><p class="subtitle2">Permanently deletes your account, sessions and saved reports.</p>
+    <form id="delForm" class="fgrp"><input type="password" id="delPw" placeholder="Confirm with your password" autocomplete="current-password" required><button type="submit" class="danger">Delete my account</button><div id="delMsg" class="fmsg"></div></form></div>
+  <div class="card gap" id="accountSettings"><h2>Settings</h2><p class="subtitle2">These preferences are stored in this browser only.</p>
+    <label>Theme <select id="setTheme" aria-label="Theme"><option value="system">Follow my system</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Default dashboard time range <select id="setDays" aria-label="Default time range"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="90">90 days</option></select></label>
+    <p><button type="button" class="ghost" id="setClearDorks">Clear saved filters</button> <span id="setMsg" class="src"></span></p>
+  </div>
+  <div class="card gap" id="accountHelp"><h2>Help</h2>
+    <p>Run a scan only on a domain you own or are authorised to assess. After scanning, use the fixed sidebar tabs to review each module.</p>
+    <p><strong>Verified</strong> means directly observed; <strong>Unverified</strong> means third-party or heuristic data. A failed or unavailable source is not treated as proof that something does not exist.</p>
+    <p>Word, PDF and JSON downloads are available from each module after signing in.</p>
+  </div>
+</div></div>
+</main>
+</div>
+
+<script>
+  const btn = document.getElementById('scanBtn');
+  const input = document.getElementById('domainInput');
+  const loading = document.getElementById('loading');
+  const errorBox = document.getElementById('error');
+  const launchDomain = new URLSearchParams(window.location.search).get('domain');
+  if (launchDomain) input.value = launchDomain;
+
+  const sections = ['evid', 'risk', 'threat', 'media', 'foot', 'time', 'graph', 'company', 'social', 'inv', 'typo', 'hist', 'whois', 'rdap', 'dns', 'ip', 'sub', 'site', 'robots', 'sec', 'wayback', 'dork'];
+  let lastData = null;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function setSec(id, html) { document.getElementById(id + 'Content').innerHTML = html; document.getElementById(id + 'Section').style.display = 'block'; }
+  function dl(name, type, content) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click(); }
+  function revealScanCenter() {
+    const nav = $('scanCenterNav');
+    if (!nav) return;
+    nav.hidden = false;
+    $('scList').hidden = false;
+  }
+
+  function hideAll() {
+    sections.forEach(s => document.getElementById(s + 'Section').style.display = 'none');
+    errorBox.style.display = 'none';
+    document.getElementById('stats').style.display = 'none';
+    document.getElementById('nav').style.display = 'none';
+    document.getElementById('modgrid').style.display = 'none';
+  }
+
+  function kv(label, value) {
+    return `<div class="kv"><div class="k">${label}</div><div class="v">${value || '—'}</div></div>`;
+  }
+
+  let scanCtl = null, clockT = null, scanDone = 0, scanBad = 0;
+  async function openJobReport(id) { const r = await api('GET', '/api/reports/' + id); if (r.ok) { hideAll(); renderReport(r.data); showView('dashboard'); } }
+  async function startBackground(domain, refresh) {
+    const done = () => { clearInterval(clockT); $('loading').style.display = 'none'; $('scanBtn').disabled = false; };
+    const r = await api('POST', '/api/jobs', { domain, consent: true, refresh });
+    if (!r.ok) { done(); showError(r.data.error || 'Could not start the background scan.'); return; }
+    const j0 = r.data.job; if (j0.status === 'completed' && j0.reportId) { done(); openJobReport(j0.reportId); return; } // answered from the cache
+    $('cancelScan').onclick = async () => { await api('POST', '/api/jobs/' + j0.id + '/cancel'); };
+    const t0 = Date.now(), ended = ['completed', 'failed', 'cancelled', 'interrupted'];
+    const tick = async () => { const s = await api('GET', '/api/jobs/' + j0.id); if (!s.ok) return; const j = s.data.job, el = Math.floor((Date.now() - t0) / 1000);
+      $('scanStat').textContent = `Background scan: ${j.status}${j.status === 'queued' ? ' (position ' + j.queuePosition + ')' : ''} · ${j.done} collectors finished · ${j.failed} failed · Elapsed ${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}${j.current ? ' · last: ' + j.current : ''} · you can close this tab`;
+      if (ended.includes(j.status)) { done(); if (j.status === 'completed' && j.reportId) openJobReport(j.reportId); else showError(j.status === 'cancelled' ? 'Scan cancelled.' : (j.error || 'The background scan did not finish.')); } };
+    clearInterval(clockT); clockT = setInterval(tick, 1500); tick();
+  }
+  async function runRecon() {
+    const domain = input.value.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
+    if (!domain) return;
+    hideAll();
+    if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(domain)) return showError('Enter a valid domain like example.com');
+    if (!consent.checked) return showError('Please confirm you own this domain or have permission to assess it.');
+    document.getElementById('exportBar').style.display = 'none';
+    document.getElementById('note').textContent = '';
+    loading.style.display = 'block';
+    scanCtl = new AbortController(); scanDone = 0; scanBad = 0; const t0 = Date.now(), refresh = window.__refresh === true; window.__refresh = false;
+    if (!GUEST && $('bgScan') && $('bgScan').checked) { scanCtl = null; startBackground(domain, refresh); return; }
+    $('cancelScan').onclick = () => { if (scanCtl) scanCtl.abort(); };
+    clearInterval(clockT); clockT = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('scanStat').textContent = `Elapsed ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · ${scanDone} collectors finished · ${scanBad} failed`; }, 500);
+    startModGrid();
+    btn.disabled = true;
+    try {
+      $('steps').innerHTML = '';
+      const res = await fetch('/api/recon/stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domain, consent: true, refresh }), signal: scanCtl.signal });
+      if (!res.ok || !res.body) {
+        const d = await res.json().catch(() => ({}));
+        if (res.status === 401 && !GUEST) { location.href = '/login'; return; }
+        if (res.status === 429) updateRate({ limit: d.limit, remaining: 0, resetInSec: d.retryAfterSec });
+        throw new Error(d.error || 'Something went wrong');
+      }
+      const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '', data = null, err = null;
+      for (;;) {
+        const { value, done } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i; while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line) continue;
+          const m = JSON.parse(line);
+          if (m.progress) markStep(m.progress, m.ok); else if (m.done) data = m.done; else if (m.error) err = m.error;
+        }
+      }
+      if (err) throw new Error(err);
+      if (!data) throw new Error('Connection lost before the report finished.');
+      if (data.rate) updateRate(data.rate);
+      document.getElementById('note').textContent = data.cached && data.cacheInfo ? `⚡ Cached report from ${new Date(data.cacheInfo.generatedAt).toLocaleString()} (valid until ${new Date(data.cacheInfo.expiresAt).toLocaleString()}). It did not use quota; a new scan after that will.` : '';
+      renderReport(data);
+      refreshMe();
+    } catch (err) {
+      if (err.name === 'AbortError') showError('Scan cancelled. It still counted against your scan limit, and the partial results were discarded.'); else showError(err.message);
+      if (!/Limit reached|Please confirm|valid/i.test(err.message || '')) { errorBox.insertAdjacentHTML('beforeend', ' <button type="button" class="ghost" id="retryScan">Try again</button>'); $('retryScan').onclick = () => { window.__refresh = true; runRecon(); }; }
+    } finally {
+      clearInterval(clockT); scanCtl = null;
+      loading.style.display = 'none';
+      btn.disabled = left <= 0;
+    }
+  }
+
+  function renderReport(data) {
+    revealScanCenter();
+    WS.R = data;
+    if (GUEST && data && data.domain && !data.kind) GS.add(data);
+    window.__lastDomain = data && data.domain; if ($('rerunBtn')) $('rerunBtn').remove();
+    if (data && !data.kind && Array.isArray(data.evidence) && data.evidence.some(e => e.status !== 'ok')) $('exportBar').insertAdjacentHTML('beforeend', '<button type="button" id="rerunBtn" title="Runs every collector again and ignores the cached report. Uses one scan from your limit.">↻ Re-run scan (fresh data)</button>');
+
+      // WHOIS / RDAP registration summary
+      const w = data.whois || {}, whoisRdap = data.rdap || {};
+      const nameServers = [...new Set([...(w.nameServers || []), ...(whoisRdap.nameServers || [])])];
+      const domainStatus = [...new Set([...(w.status || []), ...(whoisRdap.status || [])])];
+      const summaryCard = (label, value, size) => `<div class="summary-card"><div class="sk">${esc(label)}</div><div class="sv ${size || ''}">${value || '—'}</div></div>`;
+      document.getElementById('whoisContent').innerHTML =
+        `<div class="section-intro">WHOIS raw output and structured RDAP details are shown together for comparison. Registration data can change over time.</div>` +
+        `<div class="summary-grid">` +
+        summaryCard('Registry domain ID', esc(whoisRdap.registryDomainId || w.registryDomainId), 'small') +
+        summaryCard('Registrar', esc(w.registrar || whoisRdap.registrar), 'small') +
+        summaryCard('Registrar IANA ID', esc(whoisRdap.registrarIanaId || w.registrarIanaId), 'small') +
+        summaryCard('Created', esc(w.creationDate || whoisRdap.created), 'small') +
+        summaryCard('Expires', esc(w.expiryDate || whoisRdap.expires), 'small') +
+        summaryCard('Last updated', esc(whoisRdap.updated), 'small') +
+        summaryCard('DNSSEC', whoisRdap.dnssec == null ? 'Unknown' : whoisRdap.dnssec ? '<span class="tag good">Enabled</span>' : '<span class="tag warn">Not enabled</span>', 'small') +
+        summaryCard('WHOIS source', w.error ? `<span class="tag warn">Unavailable</span>` : w.rawAvailable ? `<span class="tag good">Response received</span>` : `<span class="tag warn">No response</span>`, 'small') +
+        `</div>` +
+        kv('Registrar WHOIS server', esc(w.registrarWhoisServer || whoisRdap.registrarWhoisServer)) +
+        kv('Registrar website', w.registrarUrl ? `<a href="${esc(w.registrarUrl)}" target="_blank" rel="noopener noreferrer">${esc(w.registrarUrl)}</a>` : '—') +
+        kv('Name servers', nameServers.length ? nameServers.map(ns => `<span class="tag info">${esc(ns)}</span>`).join(' ') : '—') +
+        kv('Domain status', domainStatus.length ? domainStatus.map(st => `<span class="tag">${esc(st)}</span>`).join(' ') : '—') +
+        (w.error ? kv('WHOIS note', `<span class="tag warn">${esc(w.error)}</span>`) : '');
+      document.getElementById('whoisSection').style.display = 'block';
+
+      // DNS
+      let dnsHtml = '';
+      for (const [type, records] of Object.entries(data.dns)) {
+        if (records) {
+          dnsHtml += kv(type, Array.isArray(records) ? records.map(r => typeof r === 'object' ? JSON.stringify(r) : r).join('<br>') : JSON.stringify(records));
+        }
+      }
+      document.getElementById('dnsContent').innerHTML = dnsHtml || 'No records found.';
+      document.getElementById('dnsSection').style.display = 'block';
+
+      // Subdomains
+      const subs = data.subdomainStatus || [];
+      const subSources = [...new Set(subs.flatMap(s => s.sources || []))];
+      const liveSubs = subs.filter(s => s.live).length, flaggedSubs = subs.filter(s => s.takeover).length;
+      const providers = data.subdomainProviders || {};
+      const providerLabel = value => value === 'fulfilled' || value === 'ok' || String(value).startsWith('ok') ? 'Source responded' : value === 'rejected' || String(value).startsWith('blocked') || String(value).startsWith('failed') ? 'Unavailable' : String(value || 'Unknown');
+      const subHtml = subs.length
+        ? `<div class="section-intro">Names discovered from passive public sources, with A/AAAA/CNAME DNS answers and source attribution. No HTTP, port, or service checks are performed for these hosts.</div>` +
+        `<div class="summary-grid">${summaryCard('Names discovered', String(data.subdomainDiscoveredCount ?? subs.length))}${summaryCard('DNS lookups completed', String(data.subdomainCheckedCount ?? subs.filter(s => s.resolutionChecked !== false).length), 'small')}${summaryCard('IPv4 A answers', String(liveSubs), 'small')}${summaryCard('IPv6 AAAA answers', String(subs.filter(s => (s.ipv6 || []).length).length), 'small')}${summaryCard('Potential dangling CNAMEs', String(flaggedSubs), 'small')}</div>` +
+        `<div class="section-intro"><strong>Source coverage:</strong> ${Object.entries(providers).map(([source, result]) => `<span class="tag ${providerLabel(result) === 'Unavailable' ? 'warn' : 'info'}">${esc(source)} · ${esc(providerLabel(result))}</span>`).join(' ') || subSources.map(s => `<span class="tag info">${esc(s)}</span>`).join(' ') || 'No source status recorded'}</div>` +
+        `<div class="sub-toolbar"><input type="search" id="subSearch" placeholder="Search subdomains…" aria-label="Search subdomains"><select id="subFilter" aria-label="Filter subdomains"><option value="all">All results</option><option value="live">IPv4 A record found</option><option value="unresolved">No A/AAAA/CNAME answer</option><option value="flagged">CNAME warning</option></select><span class="src" id="subCount" aria-live="polite"></span></div><div class="sub-grid" id="subList"></div>`
+        : data.subdomainsError
+          ? `<div class="section-intro">Subdomain collection was unavailable. No empty result is inferred from this failure.</div><span class="tag warn">${esc(data.subdomainsError)}</span>`
+          : `<div class="section-intro">No subdomains were returned by the available public sources. If a source was limited, that should not be treated as proof that no subdomains exist.</div><span class="tag">No results</span>`;
+      document.getElementById('subContent').innerHTML = subHtml;
+      if (subs.length) {
+        const drawSubs = () => {
+          const query = $('subSearch').value.trim().toLowerCase(), filter = $('subFilter').value;
+          const items = subs.filter(s => {
+            const searchable = `${s.name} ${s.cname || ''} ${(s.ips || []).join(' ')} ${(s.sources || []).join(' ')}`.toLowerCase();
+            return searchable.includes(query) && (filter === 'all' || (filter === 'live' && s.live) || (filter === 'unresolved' && s.resolutionChecked !== false && !s.live && !(s.ipv6 || []).length && !s.cname) || (filter === 'flagged' && s.takeover));
+          });
+          $('subCount').textContent = `Showing ${items.length} of ${subs.length}`;
+          $('subList').innerHTML = items.map(s => `<article class="sub-card"><div class="sub-card-head"><span class="sub-name">${esc(s.name)}</span><span class="tag ${s.resolutionChecked === false ? 'warn' : (s.live || (s.ipv6 || []).length || s.cname) ? 'good' : ''}">${s.resolutionChecked === false ? 'DNS not checked (limit)' : (s.live || (s.ipv6 || []).length || s.cname) ? 'DNS record found' : 'No A/AAAA/CNAME answer'}</span></div><div class="sub-meta">${s.ips && s.ips.length ? `<div><strong>IPv4 A:</strong> ${s.ips.map(ip => `<span class="tag">${esc(ip)}</span>`).join(' ')}</div>` : ''}${s.ipv6 && s.ipv6.length ? `<div><strong>IPv6 AAAA:</strong> ${s.ipv6.map(ip => `<span class="tag">${esc(ip)}</span>`).join(' ')}</div>` : ''}${s.cname ? `<div><strong>CNAME:</strong> ${esc(s.cname)}</div>` : ''}${s.sources && s.sources.length ? `<div><strong>Sources:</strong> ${s.sources.map(src => `<span class="tag info">${esc(src)}</span>`).join(' ')}</div>` : ''}${s.confidence ? `<div><strong>Confidence:</strong> ${esc(s.confidence)} · ${esc(s.verificationStatus || 'Not verified')}</div>` : ''}${s.collectedAt ? `<div><strong>Collected:</strong> ${esc(s.collectedAt)}</div>` : ''}${s.takeover ? `<div><span class="tag warn">Needs verification · ${esc(s.takeover)}</span></div>` : ''}</div></article>`).join('') || '<div class="section-intro">No results for this filter.</div>';
+        };
+        $('subSearch').oninput = drawSubs;
+        $('subFilter').onchange = drawSubs;
+        drawSubs();
+      }
+      document.getElementById('subSection').style.display = 'block';
+
+      // Website
+      const site = data.website;
+      let siteHtml = kv('Title', esc(site.title)) + kv('Meta Description', esc(site.metaDescription));
+      siteHtml += `<div class="kv"><div class="k">Social Links</div><div class="v">`;
+      const socialEntries = Object.entries(site.socialLinks || {});
+      siteHtml += socialEntries.length
+        ? socialEntries.map(([p, url]) => `<a href="https://${esc(url.replace(/^https?:\/\//,''))}" target="_blank" rel="noopener noreferrer">${esc(p)}</a>`).join('<br>')
+        : '—';
+      siteHtml += `</div></div>`;
+      siteHtml += `<div class="kv"><div class="k">Public Emails</div><div class="v">${esc((site.emails || []).join(', ')) || '—'}</div></div>`;
+      siteHtml += `<div class="kv"><div class="k">Tech Stack</div><div class="v">${(site.techStack || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') || '—'}</div></div>`;
+      if (site.error) siteHtml += `<div class="kv"><div class="k">Note</div><div class="v">Could not fetch homepage: ${site.error}</div></div>`;
+      document.getElementById('siteContent').innerHTML = siteHtml;
+      document.getElementById('siteSection').style.display = 'block';
+
+      // Robots/Sitemap
+      let robotsHtml = '<strong>robots.txt</strong>: ' + (data.robotsTxt.found ? `${data.robotsTxt.lines.length} lines found` : 'not found');
+      if (data.robotsTxt.found) {
+        robotsHtml += `<ul class="plain">${data.robotsTxt.lines.slice(0, 15).map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+      }
+      robotsHtml += '<br><strong>sitemap.xml</strong>: ' + (data.sitemap.found ? `${data.sitemap.urls.length} URLs found` : 'not found');
+      if (data.sitemap.found) {
+        robotsHtml += `<ul class="plain">${data.sitemap.urls.slice(0, 15).map(u => `<li>${esc(u)}</li>`).join('')}</ul>`;
+      }
+      document.getElementById('robotsContent').innerHTML = robotsHtml;
+      document.getElementById('robotsSection').style.display = 'block';
+
+      renderDorks(data);
+
+      lastData = data;
+      const bad = x => !x || x.error;
+      const r = data.rdap;
+      setSec('rdap', bad(r) ? kv('Note', 'RDAP unavailable: ' + esc(r && r.error)) :
+        `<div class="section-intro">Structured RDAP registration data, shown separately for comparison with the WHOIS summary.</div>` +
+        kv('Domain name', esc(r.domainName)) + kv('Registry domain ID', esc(r.registryDomainId)) +
+        kv('Registrar', esc(r.registrar)) + kv('Registrar IANA ID', esc(r.registrarIanaId)) +
+        kv('Registrar WHOIS server', esc(r.registrarWhoisServer)) +
+        kv('Created', esc(r.created)) + kv('Expires', esc(r.expires)) + kv('Updated', esc(r.updated)) +
+        kv('Name servers', (r.nameServers || []).map(ns => `<span class="tag info">${esc(ns)}</span>`).join(' ') || '—') +
+        kv('Status', (r.status || []).map(st => `<span class="tag">${esc(st)}</span>`).join(' ') || '—') +
+        kv('DNSSEC', r.dnssec == null ? 'তথ্য নেই' : r.dnssec ? '<span class="tag good">Signed</span>' : '<span class="tag warn">Not signed</span>'));
+
+      const ips = Array.isArray(data.ipIntel) ? data.ipIntel : [];
+      setSec('ip', ips.length ? ips.map(i => kv('IP', esc(i.ip)) +
+        kv('Prefix / ASN', esc(i.prefix || '—') + ' ' + i.asns.map(a => `<span class="tag">${esc(a.asn)} ${esc(a.holder)}</span>`).join('')) +
+        kv('Open ports', esc(i.ports.join(', '))) + kv('Known CVEs', i.vulns.slice(0, 15).map(v => (data.exploitedCves || []).includes(v) ? `<span class="tag" style="color:#fca5a5">${esc(v)} 🔥 KEV</span>` : esc(v)).join(' ')) +
+        kv('Hostnames', esc(i.hostnames.join(', '))) + kv('Tags', esc(i.tags.join(', '))) +
+        '<hr style="border:0;border-top:1px solid #334155;margin:10px 0">').join('') : 'No IP data available.');
+
+      const sh = data.securityHeaders, ss = data.ssl, ea = data.emailAuth;
+      let h = bad(sh) ? kv('Headers', esc(sh && sh.error)) : kv('Header score', esc(sh.score)) +
+        sh.checks.map(c => kv(c.header, c.present ? '✅ present' : '❌ missing')).join('') + kv('Info leaks', esc((sh.leaks || []).join(', ')));
+      h += bad(ss) ? kv('SSL', esc(ss && ss.error)) : kv('Cert subject', esc(ss.subject)) + kv('Issuer', esc(ss.issuer)) +
+        kv('Valid until', `${esc(ss.validTo)} (${esc(ss.daysLeft)} days left)`) + kv('Protocol', esc(ss.protocol)) +
+        kv('Trusted', ss.trusted ? 'Yes' : 'No') + kv('SAN', esc((ss.san || []).join(', ')));
+      h += bad(ea) ? kv('Email auth', esc(ea && ea.error)) : kv('SPF', ea.spf ? esc(ea.spf) + ' → ' + esc(ea.spfPolicy) : '❌ none') +
+        kv('DMARC', ea.dmarc ? esc(ea.dmarc) + ' → p=' + esc(ea.dmarcPolicy) : '❌ none');
+      const hd = data.hardening, st = data.securityTxt;
+      h += bad(hd) ? '' : kv('DKIM selectors', esc((hd.dkim || []).join(', ')) || '❌ none found') + kv('MTA-STS', hd.mtaSts ? '✅ yes' : '❌ no') + kv('CAA', esc((hd.caa || []).join(', ')) || '❌ none');
+      h += bad(st) ? '' : kv('security.txt', st.found ? '✅ ' + esc(st.contact) : '❌ not found');
+      const ck = (sh && sh.cookies) || [];
+      if (ck.length) h += kv('Cookies', ck.map(c => `${esc(c.name)}: ${c.secure ? 'Secure' : '⚠no-Secure'} ${c.httpOnly ? 'HttpOnly' : '⚠no-HttpOnly'} ${esc(c.sameSite || 'no-SameSite')}`).join('<br>'));
+      setSec('sec', h);
+
+      const wb = data.wayback, wl = x => x ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.date)}</a>` : '—';
+      setSec('wayback', bad(wb) ? kv('Note', 'Wayback unavailable: ' + esc(wb && wb.error)) :
+        kv('Monthly snapshots', esc(wb.total)) + kv('First', wl(wb.first)) + kv('Latest', wl(wb.last)) +
+        `<div style="margin-top:8px">${wb.sample.map(s => `<a class="tag" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.date)}</a>`).join('')}</div>`);
+      const pf = data.profile, lnk = u => u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>` : '—';
+      if (bad(pf)) { ['company', 'social', 'inv'].forEach(id => setSec(id, kv('Note', 'Unavailable: ' + esc(pf && pf.error)))); } else {
+        const c = pf.company, m = pf.metadata;
+        const companyTags = (m.schemaTypes || []).map(t => `<span class="tag info">${esc(t)}</span>`).join(' ') || '—';
+        setSec('company',
+          `<div class="company-heading"><div><h3>${esc(c.name || data.domain)}</h3>${c.description ? `<p class="company-description">${esc(c.description)}</p>` : ''}${c.tagline ? `<p class="section-intro">${esc(c.tagline)}</p>` : ''}</div><div class="company-mark"><span class="tag good">Public website profile</span></div></div>` +
+          `<div class="summary-grid">${summaryCard('Founded', esc(c.foundingDate), 'small')}${summaryCard('Schema.org types', companyTags, 'small')}${summaryCard('Profile collected', esc(pf.fetchedAt), 'small')}</div>` +
+          kv('Logo', lnk(c.logo)) + kv('Address', esc(c.address)) +
+          kv('Published emails', (c.emails || []).map(email => `<a class="tag" href="mailto:${esc(email)}">${esc(email)}</a>`).join(' ') || '—') +
+          kv('Published phones', (c.phones || []).map(phone => `<span class="tag">${esc(phone)}</span>`).join(' ') || '—') +
+          kv('Company pages', Object.entries(pf.pages || {}).map(([type, urls]) => `<strong>${esc(type)}:</strong> ${urls.map(lnk).join(' ')}`).join('<br>') || '—') +
+          kv('Profile source', lnk(pf.source)));
+        const wall = p => p.reachable === false ? '❌ unreachable' : p.reachable === null ? '🔒 login/bot wall' : '✅ opens';
+        setSec('social', pf.social.length ? pf.social.map(p => `<div style="padding:4px 0"><span class="tag">${esc(p.platform)}</span> ${lnk(p.url)} <span class="tag">${esc(p.confidence)}</span> ${wall(p)}${p.guessed ? ' <span class="tag">guessed from brand name</span>' : p.via ? ` <small>via ${esc(p.via)}</small>` : ''}</div>`).join('') : 'No social profiles found on the site.');
+        setSec('inv', Object.entries(pf.pages).map(([t, u]) => kv(t, u.map(lnk).join('<br>'))).join('') +
+          kv('Feeds', (m.feeds || []).map(lnk).join('<br>')) + kv('Manifest', m.manifest ? esc((m.manifest.name || '') + ' ' + (m.manifest.themeColor || '')) + ' ' + lnk(m.manifest.url) : '—') +
+          kv('Canonical', lnk(m.canonical)) + kv('Language', esc(m.lang)) + kv('Favicon', lnk(m.favicon)) + kv('Open Graph', esc(m.ogTitle) + ' ' + lnk(m.ogImage)) +
+          kv('Schema.org types', esc((m.schemaTypes || []).join(', '))) + kv('Public PDFs', (m.pdfs || []).map(lnk).join('<br>')));
+      }
+      const th = data.threat || {}, op = th.openphish, uh = th.urlhaus, inf = data.infra || {};
+      setSec('threat', kv('OpenPhish feed', bad(op) ? 'unavailable' : op.hits.length ? '🔴 ' + op.hits.map(esc).join('<br>') : '✅ no match (' + esc(op.feedSize) + ' URLs checked)') +
+        kv('URLhaus', !uh ? '—' : uh.skipped ? esc(uh.skipped) : bad(uh) ? 'unavailable' : esc(uh.status + ' / ' + uh.urls + ' URLs')) +
+        kv('CISA KEV matches', esc((data.exploitedCves || []).join(', ')) || 'none') + kv('Hosting / CDN', esc((inf.hosting || []).join(', '))) + kv('Mail provider', esc((inf.mailProviders || []).join(', '))) +
+        kv('Confidence', 'Feed match = high; Shodan CVE data = medium, unverified'));
+      const me = data.media || { assets: [], reverse: [] };
+      setSec('media', me.assets.map(a => kv(a.type, lnk(a.url))).join('') + kv('Images on homepage', esc(me.imageCount) + (me.imagesWithoutAlt != null ? ` (${esc(me.imagesWithoutAlt)} without alt text)` : '')) +
+        (me.reverse.length ? kv('Reverse image search', me.reverse.map(x => `<a class="tag" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.asset)} · ${esc(x.engine)}</a>`).join('')) : ''));
+      const gh = data.github;
+      setSec('foot', (bad(gh) ? kv('GitHub', gh ? 'unavailable: ' + esc(gh.error) : 'No verified GitHub profile') : kv('GitHub', lnk(gh.url)) + kv('Type', esc(gh.type)) + kv('Public repos', esc(gh.publicRepos)) + kv('Followers', esc(gh.followers)) +
+        kv('Languages', esc((gh.languages || []).join(', '))) + kv('Top repos', gh.topRepos.map(x => `${esc(x.name)} ★${esc(x.stars)} ${esc(x.lang || '')}`).join('<br>'))) +
+        kv('Careers page', (!bad(pf) && pf.pages.careers && pf.pages.careers.map(lnk).join('<br>')) || '—') + kv('LinkedIn', (!bad(pf) && pf.social.filter(p => p.platform === 'linkedin').map(p => lnk(p.url)).join('<br>')) || '—'));
+      setSec('time', (data.timeline || []).map(e => `<div style="padding:3px 0"><span class="tag">${esc(e.date)}</span> ${esc(e.event)} <small>(${esc(e.source)})</small></div>`).join('') || 'No dated events.');
+      setSec('graph', drawGraph(data.graph) + `<small>${esc(data.graph.nodes.length)} entities · ${esc(data.graph.edges.length)} relationships. Every relationship and its source is listed in the Word/PDF report.</small>`);
+      const rk = data.risk, ch = data.changes, ico = { high: '🔴', medium: '🟠', low: '🟡' };
+      const dd = x => x && (x.added.length || x.removed.length) ? `+${esc(x.added.join(', ') || '0')} / −${esc(x.removed.join(', ') || '0')}` : 'no change';
+      setSec('risk', kv('Interpretation', 'These are source-backed observations, not a generic website score.') + kv('How to read', esc(rk.note || '')) + (rk.findings.map(f => `<details><summary>${ico[f.sev]} ${esc(f.msg)} <span class="tag">${esc(f.confidence)} confidence</span>${f.verified ? '' : ' <span class="tag">unverified</span>'}</summary><div>Source: ${esc(f.source)} · ${esc(f.at)}</div><div>Freshness: ${esc(f.freshness || 'not tracked')} · First seen: ${esc(f.firstSeenAt || 'n/a')} · Last seen: ${esc(f.lastSeenAt || f.at || 'n/a')} · Availability: ${esc(f.availability || 'n/a')}</div><div>Fix: ${esc(f.remediation)}</div></details>`).join('') || 'No notable findings.') +
+        ((data.unobservedFindings || []).map(f => `<details><summary>${esc(f.freshness)} · ${esc(f.msg)}</summary><div>Source: ${esc(f.source)} · First seen: ${esc(f.firstSeenAt || 'n/a')} · Last seen: ${esc(f.lastSeenAt || 'n/a')} · Availability: ${esc(f.availability)}</div><div>${esc(f.note)}</div></details>`).join('')) +
+        '<hr style="border:0;border-top:1px solid #334155;margin:10px 0">' + (ch.first ? kv('Changes', 'First scan of this domain — next scan will show a diff.') :
+        kv('Since', esc(ch.since)) + kv('Subdomains', dd(ch.subdomains)) + kv('Open ports', dd(ch.ports)) + kv('CVEs', dd(ch.vulns))));
+      const wu = data.waybackUrls;
+      setSec('hist', bad(wu) ? kv('Note', 'Unavailable: ' + esc(wu && wu.error)) : kv('Archived URLs', esc(wu.total)) +
+        (wu.interesting.length ? `<ul class="plain">${wu.interesting.map(u => `<li>${esc(u)}</li>`).join('')}</ul>` : 'Nothing that looks sensitive.'));
+      const ty = Array.isArray(data.typosquats) ? data.typosquats : [];
+      setSec('typo', ty.length ? `<ul class="plain">${ty.map(t => `<li>${esc(t.domain)} <span class="tag">${esc(t.ips[0])}</span></li>`).join('')}</ul>` : 'No resolving lookalikes found among generated variants.');
+      document.getElementById('exportBar').style.display = 'flex';
+
+      buildStats(data);
+      finishMods(data);
+      buildNav();
+  }
+
+  function markStep(n, ok) { scanDone++; if (!ok) scanBad++; modProgress(n, ok); $('steps').insertAdjacentHTML('beforeend', `<span class="pill">${ok ? '✅' : '⚠️'} ${esc(n)}</span>`); }
+  function showError(m) { errorBox.textContent = m; errorBox.style.display = 'block'; $('modgrid').style.display = 'none'; }
+  const $ = id => document.getElementById(id);
+  let left = 1, tick = null;
+  const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function updateRate(r) {
+    clearInterval(tick); left = r.remaining;
+    const el = $('rate'), draw = () => {
+      el.textContent = r.remaining > 0 ? `${r.remaining}/${r.limit} reports available` + (r.resetInSec ? ` · resets in ${fmt(r.resetInSec)}` : '') : `Limit reached · next report in ${fmt(r.resetInSec)}`;
+      btn.disabled = r.remaining <= 0;
+    };
+    draw();
+    if (r.resetInSec > 0) tick = setInterval(() => {
+      r.resetInSec--;
+      if (r.resetInSec <= 0) { clearInterval(tick); fetch('/api/limit').then(x => x.json()).then(updateRate).catch(() => { btn.disabled = false; left = 1; }); return; }
+      draw();
+    }, 1000);
+  }
+
+  function buildStats(d) {
+    const ok = x => x && !x.error, subs = d.subdomainStatus || [], ips = Array.isArray(d.ipIntel) ? d.ipIntel : [];
+    const cls = { High: 'bad', Medium: 'warn', Low: 'ok' }[d.risk.level];
+    const cards = [['Findings', d.risk.findings.length], ['Subdomains', `${subs.filter(s => s.live).length}/${subs.length} IPv4 A answers`], ['Open ports', ips.reduce((n, i) => n + i.ports.length, 0)],
+      ['SSL expires', ok(d.ssl) ? d.ssl.daysLeft + ' days' : '—', ok(d.ssl) && d.ssl.daysLeft < 30 ? 'warn' : ''], ['Headers', ok(d.securityHeaders) ? d.securityHeaders.score : '—']];
+    $('stats').innerHTML = cards.map(([k, v, c]) => `<div class="stat ${c || ''}"><div class="sv">${esc(v)}</div><div class="sk">${esc(k)}</div></div>`).join('');
+    $('stats').style.display = 'grid';
+  }
+  function buildNav() {
+    const lab = s => { const t = s.querySelector('h2').cloneNode(true); t.querySelectorAll('.badge,.mnum').forEach(x => x.remove()); return t.textContent.trim(); };
+    $('nav').innerHTML = [...document.querySelectorAll('.section')].filter(s => s.style.display === 'block').map(s => `<a class="pill" href="#${s.id}">${esc(lab(s))}</a>`).join('');
+    $('nav').style.display = 'flex';
+  }
+
+  function renderDorks(data) {
+    const g = data.googleDorks || [], cats = ['All', ...new Set(g.map(d => d.cat))]; let cur = 'All', q = '';
+    const box = $('dorkContent');
+    box.innerHTML = '<input type="search" id="dorkSearch" placeholder="Search dorks (e.g. pdf, admin, backup)…" aria-label="Search dorks"><div class="chips" id="dorkChips"></div><div id="dorkList"></div><div class="src" id="dorkCount"></div>';
+    const draw = () => {
+      $('dorkChips').innerHTML = cats.map(c => `<span class="pill chip ${c === cur ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</span>`).join('');
+      const items = g.map((d, i) => ({ d, i })).filter(x => (cur === 'All' || x.d.cat === cur) && (!q || (x.d.label + ' ' + x.d.query).toLowerCase().includes(q)));
+      $('dorkList').innerHTML = items.map(({ d, i }) => `<div class="dork-item"><div class="dt"><div class="dl">${esc(d.label)}</div><code>${esc(d.query)}</code></div><div class="da"><a class="pill" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Google ↗</a><button type="button" class="ghost cp" data-i="${i}">Copy</button></div></div>`).join('') || 'No matching dorks.';
+      $('dorkCount').textContent = `${items.length} of ${g.length} dorks`;
+    };
+    $('dorkSearch').oninput = e => { q = e.target.value.trim().toLowerCase(); if (q) cur = 'All'; draw(); };
+    box.onclick = e => {
+      const c = e.target.closest('.chip'); if (c) { cur = c.dataset.c; draw(); return; }
+      const b = e.target.closest('.cp'); if (b) { try { navigator.clipboard.writeText(g[+b.dataset.i].query); b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Copy', 1200); } catch {} }
+    };
+    draw(); $('dorkSection').style.display = 'block';
+  }
+
+  // ---- IP lookup and company finder (modes next to the domain report)
+  function setMode(m) {
+    document.querySelectorAll('#modeTabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    $('scanForm').style.display = m === 'domain' ? '' : 'none'; $('ipForm').style.display = m === 'ip' ? '' : 'none'; $('coForm').style.display = m === 'company' ? '' : 'none';
+    $('ipOut').style.display = $('coOut').style.display = 'none'; hideAll(); $('exportBar').style.display = 'none'; errorBox.style.display = 'none';
+  }
+  $('modeTabs').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); };
+  const findingHtml = f => `<details><summary>${{ high: '🔴', medium: '🟠', low: '🟡' }[f.sev]} ${esc(f.msg)} <span class="tag">${esc(f.confidence)} confidence</span>${f.verified ? '' : ' <span class="tag">unverified</span>'}</summary><div>Source: ${esc(f.source)} · ${esc(f.at)}</div><div>Freshness: ${esc(f.freshness || 'not tracked')} · First seen: ${esc(f.firstSeenAt || 'n/a')} · Last seen: ${esc(f.lastSeenAt || f.at || 'n/a')} · Availability: ${esc(f.availability || 'n/a')}</div><div>Fix: ${esc(f.remediation)}</div></details>`;
+  function renderIp(d0) {
+    const d = d0, g = d.geo || {}, n = d.network || { asns: [], ports: [], vulns: [], hostnames: [], tags: [] };
+      $('ipOut').innerHTML = `<h2>${esc(d.ip)}</h2>` + kv('Overall risk', `<strong>${esc(d.risk.level)}</strong>`) + kv('Reverse DNS', esc((d.ptr || []).join(', ')) || '—') + kv('Location (approx.)', esc([g.city, g.country].filter(Boolean).join(', ')) || '—') +
+        kv('Prefix / ASN', esc(n.prefix || '—') + ' ' + n.asns.map(a => `<span class="tag">${esc(a.asn)} ${esc(a.holder)}</span>`).join('')) + kv('Open ports (Shodan)', esc(n.ports.join(', ')) || '—') +
+        kv('Known CVEs', n.vulns.slice(0, 15).map(v => d.exploitedCves.includes(v) ? `<span class="tag" style="color:#fca5a5">${esc(v)} 🔥 KEV</span>` : esc(v)).join(' ') || '—') + kv('Hostnames', esc(n.hostnames.join(', ')) || '—') +
+        kv('Botnet C2 list (Feodo)', d.feodoListed === null ? 'unavailable' : d.feodoListed ? '🔴 listed' : '✅ not listed') +
+        '<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">' + (d.risk.findings.map(findingHtml).join('') || 'No notable findings.') +
+        `<div class="src" style="margin-top:10px">${d.evidence.map(x => esc(x.module + ': ' + x.source + ' (' + x.status + ')')).join(' · ')} · ${esc(d.generatedAt)}</div>`;
+      $('ipOut').style.display = 'block';
+  }
+  $('ipForm').onsubmit = async e => {
+    e.preventDefault(); msg('ipMsg', '', true);
+    if (!$('ipConsent').checked) return msg('ipMsg', 'Please confirm you are authorised to assess this IP address.', false);
+    $('ipBtn').disabled = true; $('ipOut').style.display = 'none';
+    try {
+      const r = await api('POST', '/api/ipscan', { ip: $('ipInput').value, consent: true });
+      if (!r.ok) throw new Error(r.data.error || 'Lookup failed');
+      renderIp(r.data); refreshMe();
+    } catch (err) { msg('ipMsg', err.message, false); }
+    $('ipBtn').disabled = false;
+  };
+  $('coForm').onsubmit = async e => {
+    e.preventDefault(); msg('coMsg', '', true); $('coBtn').disabled = true; $('coOut').style.display = 'none';
+    try {
+      const r = await api('POST', '/api/company-lookup', { name: $('coInput').value });
+      if (!r.ok) throw new Error(r.data.error || 'Lookup failed');
+      $('coOut').innerHTML = r.data.results.length
+        ? `<div class="company-results">${r.data.results.map((c, i) => `<article class="company-result"><h3>${esc(c.name)}</h3><div class="src">${esc(c.description || 'Wikidata-তে বর্ণনা নেই')} · <a href="${esc(c.wikidata)}" target="_blank" rel="noopener noreferrer">Wikidata উৎস ↗</a></div><div class="websites">${c.websites.map((w, j) => `<div class="website-choice"><span class="tag good">Official website</span><strong>${esc(w.domain)}</strong><button type="button" class="ghost" data-co="${i}:${j}">রিপোর্ট দেখুন</button></div>`).join('')}</div></article>`).join('')}</div>`
+        : 'No company with an official website was found on Wikidata for that name. Try the exact brand name, or enter the domain directly.';
+      $('coOut').style.display = 'block'; $('coOut').onclick = ev => { const b = ev.target.closest('[data-co]'); if (!b) return; const [i, j] = b.dataset.co.split(':'); setMode('domain'); $('domainInput').value = r.data.results[+i].websites[+j].domain; $('domainInput').focus(); };
+    } catch (err) { msg('coMsg', err.message, false); }
+    $('coBtn').disabled = false;
+  };
+
+  // ---- accounts, sidebar and views
+  let ME = null, GUEST = null;
+  const GS = { k: 'softinza.guest.scans', get() { try { return JSON.parse(sessionStorage.getItem(this.k) || '[]'); } catch { return []; } }, put(a) { try { sessionStorage.setItem(this.k, JSON.stringify(a.slice(0, 5))); } catch { /* storage full or unavailable */ } },
+    add(d) { const a = this.get().filter(x => !(x.domain === d.domain && x.generatedAt === d.generatedAt)); a.unshift({ domain: d.domain, generatedAt: d.generatedAt, data: d }); this.put(a); } };
+  async function api(method, url, body) {
+    const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401 && data.error === 'Please log in.' && !GUEST) { location.href = '/login'; throw new Error('Signed out'); }
+    return { ok: r.ok, status: r.status, data };
+  }
+  async function boot() {
+    if (GUEST === null) { const s = await fetch('/api/session').then(r => r.json()).catch(() => null); if (s && s.guest) { GUEST = true; guestSetup(s); } else if (s) GUEST = false; }
+    if (GUEST) { const s = await fetch('/api/session').then(r => r.json()).catch(() => null); if (s && s.rate) updateRate(s.rate); return; }
+    const { ok, data } = await api('GET', '/api/auth/me'); if (!ok) return;
+    ME = data; $('sbUser').textContent = data.user.name ? `${data.user.name} · ${data.user.email}` : data.user.email;
+    $('repCount').textContent = data.reportCount; updateRate(data.rate);
+    const c = data.config || {};
+    $('sbSoft').style.display = c.softinzaUrl || (c.ctaText && c.ctaUrl) ? 'block' : 'none';
+    if (c.softinzaUrl) { $('sbSite').href = c.softinzaUrl; $('sbSite').style.display = 'flex'; }
+    if (c.ctaText && c.ctaUrl) { $('sbCta').href = c.ctaUrl; $('sbCta').textContent = c.ctaText; $('sbCta').style.display = 'block'; }
+    if ($('view-account').classList.contains('on')) fillAccount();
+  }
+  function guestSetup(s) {
+    document.querySelectorAll('.auth-only').forEach(b => { b.style.display = 'none'; });
+    const first = document.querySelector('.sb-link[data-view="dashboard"]'); if (first) first.textContent = first.textContent.replace('Scan', 'New Scan');
+    $('sbUser').textContent = 'Guest session (results stay in this tab)'; $('logoutBtn').textContent = 'Sign in'; $('logoutBtn').onclick = () => { location.href = '/login'; };
+    $('sbSoft').style.display = 'none'; if ($('bgWrap')) $('bgWrap').style.display = 'none'; if (s.rate) updateRate(s.rate);
+  }
+  const refreshMe = () => boot().catch(() => {});
+  function showView(v) {
+    if (GUEST && ['reports', 'settings', 'help', 'account'].includes(v)) { location.href = '/login'; return; }
+    document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'view-' + v));
+    document.querySelectorAll('.sb-link[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+    $('sidebar').classList.remove('open'); window.scrollTo(0, 0);
+    if (v === 'workspace') loadWorkspace(); if (v === 'overview') loadOverview(); if (v === 'reports') loadReports(); if (v === 'account') { fillAccount(); syncSettings(); }
+  }
+  document.querySelectorAll('.sb-link[data-view]').forEach(b => b.onclick = () => { if (b.id === 'scGroup') return; showView(b.dataset.view); }); // the Scan Center group only expands its list; picking an item navigates (and closes the mobile drawer)
+  $('menuBtn').onclick = () => $('sidebar').classList.toggle('open');
+  document.querySelector('.main').addEventListener('click', e => { if (!e.target.closest('#menuBtn')) $('sidebar').classList.remove('open'); }); // tap outside closes the mobile menu
+  $('logoutBtn').onclick = async () => { await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); location.href = '/login'; };
+
+  /* ===== Scan Workspace: 10 modules, rendered only from a saved report's real data ===== */
+  const WS = { R: null, tab: 'domain', gsel: null, view: { x: 0, y: 0, k: 1 }, dcat: 'All' };
+  const WMOD = [['domain','01 Domain'],['sub','02 Subdomains'],['mail','03 Email & FQDN'],['social','04 Social'],['hist','05 Historical'],['security','06 SSL & Security'],['technology','07 Technologies'],['search','08 Search & Dorks'],['owasp','09 OWASP'],['dnssec','10 DNS Security'],['cve','11 CVE Intelligence'],['graph','12 Graph'],['gdork','13 Google Dorking'],['threat','14 Threat'],['evidence','15 Evidence'],['reports','16 Reports']];
+  const wsHref = u => /^https?:\/\//i.test(u) ? esc(u) : '#';
+  const wsLnk = (u, t) => `<a href="${wsHref(u)}" target="_blank" rel="noopener noreferrer">${esc(t || u)}</a>`;
+  const wsKv = rows => '<div class="kv">' + rows.filter(r => r[1] != null && r[1] !== '' && !(Array.isArray(r[1]) && !r[1].length)).map(r => `<div class="k">${esc(r[0])}</div><div>${esc(Array.isArray(r[1]) ? r[1].join(', ') : r[1])}</div>`).join('') + '</div>';
+  const wsEv = R => name => { const e = (R.evidence || []).find(x => x.module === name); return e ? `<p class="src">Source: ${esc(e.source)} · confidence ${esc(e.confidence)} · collected ${esc(new Date(e.at).toLocaleString())} · status: <strong>${esc(e.status)}</strong>${e.classification ? ' · classification: <strong>' + esc(e.classification) + '</strong>' : ''}</p>` : ''; };
+  const wsNone = t => `<p class="src">${esc(t)}</p>`;
+  const WP = {
+    domain: R => { const r = R.rdap || {}, d = R.dns || {}; return wsEv(R)('Domain & DNS') + wsKv([['Registrar', r.registrar], ['Registered', r.created], ['Expires', r.expires], ['Updated', r.updated], ['Name servers', r.nameServers || d.NS], ['DNSSEC signed', r.dnssec == null ? null : String(r.dnssec)], ['A', d.A], ['AAAA', d.AAAA], ['MX', (d.MX || []).map(m => m.priority + ' ' + m.exchange)], ['TXT', d.TXT], ['Hosting / CDN', (R.infra || {}).hosting], ['Mail provider', (R.infra || {}).mailProviders]]) + ((R.rdap && R.rdap.error) ? wsNone('RDAP unavailable: ' + R.rdap.error + '. Missing data is not a negative result.') : '') + ((R.disagreements || []).map(d => '<p><span class="tag">CONTRADICTED</span> ' + esc(d.field) + ': ' + d.values.map(v => esc(v.source) + ' = ' + esc(v.value)).join(' · ') + ' <span class="src">(both kept)</span></p>').join('')) + wsNone('Registration records do not prove who owns or controls the domain.'); },
+    sub: R => { const s = R.subdomainStatus || []; if (!s.length) return wsEv(R)('Subdomains') + wsNone('No subdomains were returned by the collectors.'); return wsEv(R)('Subdomains') + wsNone('A discovered name is not automatically a live or vulnerable host. The source(s) that reported each name are listed.') + ((R.externalTools || []).length ? wsNone('External tools: ' + R.externalTools.map(t => t.label + ' – ' + t.status + (t.detail && t.detail.length ? ' [' + t.detail.join('; ') + ']' : '')).join('; ')) : '') + '<div style="overflow-x:auto"><table class="tbl"><tr><th>Name</th><th>Live</th><th>IPs</th><th>CNAME</th><th>Takeover hint</th><th>Discovered by</th></tr>' + s.map(x => `<tr><td>${esc(x.name)}</td><td>${x.live ? 'resolves' : 'no A record'}</td><td>${esc((x.ips || []).join(', '))}</td><td>${esc(x.cname || '')}</td><td>${x.takeover ? esc(x.takeover.service || JSON.stringify(x.takeover)) + ' (unverified)' : ''}</td><td>${esc((x.sources || []).join(', ') || '—')}</td></tr>`).join('') + '</table></div>'; },
+    mail: R => { const c = (R.profile || {}).company || {}, set = {}; const add = (n, src) => { n = String(n || '').toLowerCase().replace(/\.$/, ''); if (/^[a-z0-9.-]+\.[a-z]{2,}$/.test(n)) (set[n] = set[n] || new Set()).add(src); };
+      (R.subdomains || []).forEach(n => add(n, 'subdomain sources')); ((R.ssl || {}).san || []).forEach(n => add(n, 'TLS certificate SAN')); ((R.dns || {}).MX || []).forEach(m => add(m.exchange, 'MX record')); ((R.dns || {}).NS || []).forEach(n => add(n, 'NS record'));
+      const f = Object.entries(set).sort(); return wsEv(R)('Email security') + '<h3>Published email addresses</h3>' + ((c.emails || []).length ? '<ul>' + c.emails.map(e => `<li>${esc(e)} <span class="src">(found on the target website)</span></li>`).join('') + '</ul>' : wsNone('No email addresses were published on the scanned pages. Addresses are never guessed or generated.')) +
+      ((R.externalEmails || []).length ? '<h3>Emails reported by external tools</h3><ul>' + R.externalEmails.map(e => `<li>${esc(e.email)} <span class="src">(${esc(e.sources.join(', '))}; public-source result, unverified)</span></li>`).join('') + '</ul>' : '') + '<h3>Mail configuration</h3>' + wsKv([['MX', ((R.dns || {}).MX || []).map(m => m.priority + ' ' + m.exchange)], ['Provider', (R.infra || {}).mailProviders], ['SPF', (R.emailAuth || {}).spf], ['DMARC', (R.emailAuth || {}).dmarc], ['DKIM selectors found', (R.hardening || {}).dkim]]) + ((R.emailAuth || {}).error ? wsNone('Email DNS checks failed: ' + R.emailAuth.error) : '') +
+      '<h3>FQDNs (' + f.length + ')</h3>' + (f.length ? '<div style="overflow-x:auto"><table class="tbl"><tr><th>FQDN</th><th>Observed in</th></tr>' + f.map(([n, s]) => `<tr><td>${esc(n)}</td><td>${esc([...s].join(', '))}</td></tr>`).join('') + '</table></div>' : wsNone('No FQDNs observed.')); },
+    social: R => { const p = (R.profile || {}), s = p.social || []; return wsEv(R)('Company & social') + wsNone('Organisation-level links only. Personal profile investigation is out of scope.') + (s.length ? '<div style="overflow-x:auto"><table class="tbl"><tr><th>Platform</th><th>Profile</th><th>Association</th><th>Evidence</th></tr>' + s.map(x => `<tr><td>${esc(x.platform)}</td><td>${wsLnk(x.url)}</td><td><strong>${esc(x.confidence)}</strong></td><td>${esc([x.onSite ? 'linked from the site' : '', x.mentionsDomain ? 'page mentions the domain' : '', x.via].filter(Boolean).join('; '))}${x.reachable === false ? ' (not reachable)' : ''}</td></tr>`).join('') + '</table></div>' : wsNone('No social links were found.')); },
+    hist: R => { const w = R.wayback || {}, u = R.waybackUrls || {}; return wsEv(R)('Archives') + wsKv([['Archived snapshots', w.total], ['First snapshot', w.first && w.first.date], ['Last snapshot', w.last && w.last.date]]) + (w.first ? '<p>' + wsLnk(w.first.url, 'Open first snapshot') + (w.last ? ' · ' + wsLnk(w.last.url, 'Open last snapshot') : '') + '</p>' : '') + ((u.interesting || []).length ? '<h3>Archived URLs worth reviewing</h3><ul>' + u.interesting.map(x => `<li>${wsLnk(x)}</li>`).join('') + '</ul>' : '') + '<h3>Timeline</h3>' + ((R.timeline || []).length ? '<ul>' + R.timeline.map(t => `<li>${esc(t.date)} · ${esc(t.event)} <span class="src">(${esc(t.source)})</span></li>`).join('') + '</ul>' : wsNone('No dated events.')) + wsNone('Only the archive snapshots the sources returned; this is not complete history.'); },
+    security: R => { const h = R.securityHeaders || {}, s = R.ssl || {}, a = R.emailAuth || {}, d = R.dns || {}; return wsEv(R)('TLS & headers') + wsKv([['HTTPS', s.error ? 'Unavailable: ' + s.error : 'Observed'], ['Certificate issuer', s.issuer], ['Certificate expires', s.validTo], ['HSTS', h.hsts], ['Content-Security-Policy', h.csp], ['SPF', a.spf], ['DMARC', a.dmarc], ['CAA', d.CAA]]) + wsNone('Missing headers or DNS controls are observations, not proof of a vulnerability.'); },
+    technology: R => { const tech = R.technologies || []; return wsEv(R)('Company & social') + (tech.length ? '<table class="tbl"><tr><th>Technology</th><th>Evidence</th><th>Confidence</th></tr>' + tech.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.evidence)}</td><td>${esc(t.confidence)}</td></tr>`).join('') + '</table>' : wsNone('No public technology fingerprint was detected.')); },
+    owasp: R => { const cats = R.owasp || []; return wsNone('OWASP mapping is limited to passive observations. It does not confirm application vulnerabilities.') + '<table class="tbl"><tr><th>Category</th><th>Assessment</th><th>Confidence</th><th>Limitation</th></tr>' + cats.map(x => `<tr><td>${esc(x.id + ' — ' + x.name)}</td><td>${esc(x.assessment)}</td><td>${esc(x.confidence)}</td><td>${esc(x.limitation)}</td></tr>`).join('') + '</table><p class="src">Official reference: <a href="https://top10.owasp.org/" target="_blank" rel="noopener noreferrer">OWASP Top 10</a>.</p>'; },
+    dnssec: R => { const rows = R.dnsSecurity || []; return wsNone('DNS security results are defensive observations only. No attack, zone-transfer attempt or takeover exploitation is performed.') + '<table class="tbl"><tr><th>Threat category</th><th>Assessment</th><th>Confidence</th><th>Description</th></tr>' + rows.map(x => `<tr><td>${esc(x.threat)}</td><td>${esc(x.assessment)}</td><td>${esc(x.confidence)}</td><td>${esc(x.description)}</td></tr>`).join('') + '</table>'; },
+    cve: R => { const rows = R.cves || []; return wsNone('CVE associations are potential matches only. Exact software version verification is required before any conclusion.') + (rows.length ? '<table class="tbl"><tr><th>IP</th><th>CVE</th><th>Status</th><th>Confidence</th></tr>' + rows.map(x => `<tr><td>${esc(x.ip)}</td><td>${esc(x.cve)}</td><td>${esc(x.status)}</td><td>${esc(x.confidence)}</td></tr>`).join('') + '</table>' : wsNone('No CVE associations were returned by the available public sources.')); },
+    search: R => { const d = R.domain, q = encodeURIComponent('site:' + d); const L = [['Google', 'https://www.google.com/search?q=' + q], ['Bing', 'https://www.bing.com/search?q=' + q], ['DuckDuckGo', 'https://duckduckgo.com/?q=' + q], ['Certificate transparency (crt.sh)', 'https://crt.sh/?q=' + encodeURIComponent(d)], ['Internet Archive', 'https://web.archive.org/web/*/' + encodeURIComponent(d) + '*']];
+      return wsNone('These are search links you open yourself. Nothing has been retrieved or scanned from these providers.') + '<ul>' + L.map(x => `<li>${wsLnk(x[1], x[0])}</li>`).join('') + '</ul><h3>Custom query</h3><div class="search-box"><input id="wsQ" placeholder="e.g. filetype:pdf"><button type="button" id="wsQGo">Open in Google</button></div>'; },
+    graph: R => { const g = R.graph || { nodes: [], edges: [] }; if (!g.nodes.length) return wsNone('No graph data in this report.'); return wsNone('Every edge comes from a collected observation; its source is shown when you select a node.') + '<div class="da" style="margin:6px 0"><input id="wsGS" type="search" placeholder="Find node…" aria-label="Find node"><button type="button" id="gzi">＋</button><button type="button" id="gzo">－</button><button type="button" id="gzr">Reset</button><button type="button" id="gdl">Download SVG</button><button type="button" id="gpng">Download PNG</button></div><div id="wsG" style="border:1px solid var(--line);border-radius:10px;height:min(60vh,460px);overflow:hidden;touch-action:none"></div><div id="wsGI" class="card gap" aria-live="polite">Select a node to inspect it.</div><details><summary>Text list of relationships (' + g.edges.length + ')</summary><ul>' + g.edges.map(e => `<li>${esc(e.from)} → ${esc(e.to)} <span class="src">(${esc(e.label)}; source ${esc(e.source)})</span></li>`).join('') + '</ul></details>'; },
+    gdork: R => { const g = R.googleDorks || []; if (!g.length) return wsNone('No dorks.'); const cats = ['All', ...new Set(g.map(x => x.cat))]; return wsNone('Link builder only: queries are not run for you, so no results are claimed. Review only publicly indexed content you are authorised to assess; do not access confidential files or bypass restrictions.') + '<input type="search" id="wsDS" placeholder="Filter queries" aria-label="Filter queries"> <input id="wsPN" placeholder="Preset name" aria-label="Preset name" maxlength="40"><button type="button" class="ghost" id="wsPS">Save current filter</button><div id="wsPL" class="chips"></div><div class="chips" id="wsDC">' + cats.map(c => `<span class="pill chip ${c === WS.dcat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</span>`).join('') + '</div><div id="wsDL"></div>'; },
+    threat: R => { const t = R.threat || {}, o = t.openphish || {}, u = t.urlhaus || {}; return wsEv(R)('Threat feeds') + '<h3>OpenPhish community feed</h3>' + (o.error ? wsNone('Feed unavailable: ' + o.error) : wsKv([['Feed entries checked', o.feedSize]]) + ((o.hits || []).length ? '<p><strong>Exact-domain matches (source indicator shown):</strong></p><ul>' + o.hits.map(h => `<li>${esc(h)}</li>`).join('') + '</ul>' : wsNone('No exact-domain match in the feed fetched at collection time.'))) + '<h3>URLhaus</h3>' + wsNone(u.skipped || (u.error ? 'Unavailable: ' + u.error : 'Checked.')) + '<h3>CISA Known Exploited CVEs</h3>' + (R.exploitedCves || []).map(c => `<span class="tag">${esc(c)}</span> `).join('') + ((R.risk && R.risk.findings) || []).filter(f => /CVE|phish|malicious|threat/i.test(f.msg)).map(f => `<p class="src">${esc(f.id || '')} · ${esc(f.verification || '')} · ${esc(f.msg)}</p>`).join('') + (!(R.exploitedCves || []).length ? wsNone('None matched.') : wsNone('Matched against CVEs that a public Shodan index lists for the IP. Unverified: the CVE may not apply to the actual service.')) + '<h3>Lookalike domains</h3>' + ((R.typosquats || []).length ? '<ul>' + R.typosquats.map(x => `<li>${esc(x.domain || x)}</li>`).join('') + '</ul>' : wsNone('None found (heuristic DNS check).')); },
+    evidence: R => { const e = R.evidence || []; return wsNone('Evidence records are derived from actual collector outcomes. They do not claim more than the source supports.') + (e.length ? '<table class="tbl"><tr><th>Module</th><th>Source</th><th>Status</th><th>Classification</th><th>Collected</th></tr>' + e.map(x => `<tr><td>${esc(x.module)}</td><td>${esc(x.source)}</td><td>${esc(x.status)}</td><td>${esc(x.classification || 'Unavailable')}</td><td>${esc(x.at)}</td></tr>`).join('') + '</table>' : wsNone('No evidence records were stored for this report.')); },
+    reports: R => '<div id="wsRep">Loading…</div><div id="wsFind"></div><div id="wsTl"></div>',
+  };
+  function wsGraph(R) {
+    const g = R.graph, host = $('wsG'); if (!host) return; const ns = 'http://www.w3.org/2000/svg', types = [...new Set(g.nodes.map(n => n.type))].filter(t => t !== 'domain'), pos = {}, col = ['#2b6cb0', '#2f855a', '#b7791f', '#9b2c2c', '#6b46c1', '#2c7a7b', '#975a16', '#4a5568'];
+    g.nodes.filter(n => n.type === 'domain').forEach((n, i) => pos[n.id] = [0, i * 40]);
+    types.forEach((t, ti) => { const list = g.nodes.filter(n => n.type === t), r = 110 + ti * 55; list.forEach((n, i) => { const a = 2 * Math.PI * i / list.length + ti; pos[n.id] = [Math.cos(a) * r, Math.sin(a) * r]; }); });
+    const tc = t => col[(types.indexOf(t) + 1) % col.length], W = 800, H = 560;
+    host.innerHTML = `<svg id="wsSvg" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" width="100%" height="100%" role="img" aria-label="Relationship graph"><g id="wsVp"><g stroke="currentColor" opacity=".35">${g.edges.filter(e => pos[e.from] && pos[e.to]).map(e => `<line x1="${pos[e.from][0]}" y1="${pos[e.from][1]}" x2="${pos[e.to][0]}" y2="${pos[e.to][1]}"/>`).join('')}</g>${g.nodes.map((n, i) => `<g class="gn" data-i="${i}" tabindex="0" style="cursor:pointer"><circle cx="${pos[n.id][0]}" cy="${pos[n.id][1]}" r="${n.type === 'domain' ? 14 : 8}" fill="${n.type === 'domain' ? '#1f5fd6' : tc(n.type)}"/><text x="${pos[n.id][0]}" y="${pos[n.id][1] - 12}" font-size="9" text-anchor="middle" fill="currentColor">${esc(n.id.length > 26 ? n.id.slice(0, 25) + '…' : n.id)}</text><title>${esc(n.type + ': ' + n.id)}</title></g>`).join('')}</g></svg>`;
+    const vp = $('wsVp'), apply = () => vp.setAttribute('transform', `translate(${WS.view.x} ${WS.view.y}) scale(${WS.view.k})`), zoom = f => { WS.view.k = Math.min(4, Math.max(.3, WS.view.k * f)); apply(); };
+    apply(); $('gzi').onclick = () => zoom(1.25); $('gzo').onclick = () => zoom(.8); $('gzr').onclick = () => { WS.view = { x: 0, y: 0, k: 1 }; apply(); };
+    host.onwheel = e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.1 : .9); }; let drag = null;
+    host.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, vx: WS.view.x, vy: WS.view.y }; }; host.onpointermove = e => { if (drag) { WS.view.x = drag.vx + (e.clientX - drag.x) * W / host.clientWidth; WS.view.y = drag.vy + (e.clientY - drag.y) * W / host.clientWidth; apply(); } }; host.onpointerup = host.onpointerleave = () => { drag = null; };
+    const pick = i => { const n = g.nodes[i], es = g.edges.filter(e => e.from === n.id || e.to === n.id); $('wsGI').innerHTML = `<strong>${esc(n.id)}</strong> <span class="tag">${esc(n.type)}</span>` + (es.length ? '<ul>' + es.map(e => `<li>${esc(e.from)} → ${esc(e.to)} <span class="src">(${esc(e.label)}; source: ${esc(e.source)})</span></li>`).join('') + '</ul>' : wsNone('No relationships recorded.')); };
+    host.querySelectorAll('.gn').forEach(el => { el.onclick = () => pick(+el.dataset.i); el.onkeydown = e => { if (e.key === 'Enter') pick(+el.dataset.i); }; });
+    $('wsGS').oninput = e => { const q = e.target.value.trim().toLowerCase(); host.querySelectorAll('.gn').forEach(el => { el.style.opacity = !q || g.nodes[+el.dataset.i].id.toLowerCase().includes(q) ? 1 : .15; }); };
+    $('gpng').onclick = () => { const s = new XMLSerializer().serializeToString($('wsSvg')).replace(/currentColor/g, '#222'), img = new Image();
+      img.onload = () => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1120; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1600, 1120); x.drawImage(img, 0, 0, 1600, 1120);
+        c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = R.domain + '-graph.png'; a.click(); }); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); };
+    $('gdl').onclick = () => { const s = new XMLSerializer().serializeToString($('wsSvg')); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })); a.download = R.domain + '-graph.svg'; a.click(); };
+  }
+  const DOPS = { 'site:': 'limits results to this domain', 'inurl:': 'URL contains the term', 'intitle:': 'page title contains the term', 'intext:': 'page text contains the term', 'filetype:': 'matches a file type', 'ext:': 'matches a file extension' };
+  const dexplain = q => { const p = Object.keys(DOPS).filter(k => q.includes(k)).map(k => k + ' ' + DOPS[k]); if (/\s-\w/.test(q)) p.push('a leading - excludes a term'); if (/\sOR\s|\|/.test(q)) p.push('OR matches either term'); return p.length ? 'Uses: ' + p.join('; ') + '.' : 'Plain keyword search.'; };
+  const pset = { get() { try { return JSON.parse(localStorage.getItem('softinza.dorkpresets') || '[]'); } catch { return []; } }, put(v) { try { localStorage.setItem('softinza.dorkpresets', JSON.stringify(v.slice(0, 20))); } catch { /* storage unavailable */ } } };
+  function wsDorks(R) {
+    const g = R.googleDorks, draw = () => { const q = ($('wsDS').value || '').toLowerCase(), items = g.filter(d => (WS.dcat === 'All' || d.cat === WS.dcat) && (!q || (d.label + d.query).toLowerCase().includes(q)));
+      $('wsDL').innerHTML = items.map((d, i) => `<div class="dork-item"><div class="dt"><div class="dl">${esc(d.label)}</div><code>${esc(d.query)}</code><div class="src" style="margin:2px 0 0">${esc(dexplain(d.query))}</div></div><div class="da"><button type="button" class="ghost" data-cp="${esc(d.query)}">Copy</button>${wsLnk(d.url, 'Open')}</div></div>`).join('') || wsNone('No matching queries.');
+      $('wsDL').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(b.dataset.cp); b.textContent = 'Copied'; }); };
+    const prs = () => { $('wsPL').innerHTML = pset.get().map((p, i) => `<span class="pill chip" data-p="${i}">${esc(p.name)}</span>`).join('') || '<span class="src">No saved filters.</span>'; $('wsPL').querySelectorAll('[data-p]').forEach(el => el.onclick = () => { const p = pset.get()[+el.dataset.p]; if (p) { WS.dcat = p.cat; $('wsDS').value = p.q; $('wsDC').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x.dataset.c === p.cat)); draw(); } }); };
+    $('wsPS').onclick = () => { const n = ($('wsPN').value || '').trim().slice(0, 40); if (!n) return; pset.put([...pset.get().filter(p => p.name !== n), { name: n, cat: WS.dcat, q: $('wsDS').value }]); $('wsPN').value = ''; prs(); }; prs();
+    $('wsDC').onclick = e => { const c = e.target.closest('[data-c]'); if (c) { WS.dcat = c.dataset.c; $('wsDC').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); draw(); } }; $('wsDS').oninput = draw; draw();
+  }
+  const MODSECT = { domain: ['Domain & DNS', 'IP, ASN'], sub: ['Subdomain'], mail: ['Public Email'], social: ['Social Media'], hist: ['Historical'], security: ['TLS & headers'], technology: ['Company & social'], search: ['Public Documents'], owasp: ['Security headers'], dnssec: ['DNS hardening'], cve: ['Ports & CVEs'], gdork: ['Google Dorking'], threat: ['Threat'], graph: ['Entity Relationship'], evidence: ['This report'] };
+  function requireLogin() { if (!GUEST) return true; location.href = '/login'; return false; }
+  async function wsDownload(fmt, only) { if (!requireLogin() || WS.busy) return; WS.busy = true; const bs = () => document.querySelectorAll('#wsRep [data-x]').forEach(b => { b.disabled = WS.busy; }); bs();
+    try { await wsDownload0(fmt, only); } finally { WS.busy = false; bs(); } }
+  async function wsDownload0(fmt, only) { if (fmt === 'json') { const { rate, saved, ...clean } = WS.R; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' })); a.download = WS.R.domain + '-recon.json'; a.click(); return; }
+    const r = await fetch('/api/export/' + fmt, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ report: WS.R, only }) });
+    if (!r.ok) { $('wsMsg').textContent = ({ 401: 'Please sign in again.', 404: 'This report is no longer available.', 410: 'This report is no longer available.', 413: 'This report is too large to export.', 429: 'Too many requests. Please wait and try again.' })[r.status] || 'Export failed (' + r.status + ').'; return; } const cd = r.headers.get('Content-Disposition') || '', m = /filename="?([^";]+)/.exec(cd), a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = m ? m[1] : 'report.' + fmt; a.click(); }
+  async function wsReports() {
+    if (GUEST) { const g = GS.get(), box = $('wsRep'); if (!box) return;
+      box.innerHTML = wsNone('Guest session: your results stay in this browser tab and are not linked to any account or history. (The server may keep a public-data cache of a scanned domain for up to 24 hours, not tied to you.) Sign in to keep reports and history.') + '<div class="da" style="margin:8px 0"><button type="button" data-x="docx">Download Word</button><button type="button" data-x="pdf">Download PDF</button><button type="button" data-x="json">Download JSON</button></div><div id="wsMsg" class="src"></div>' + (g.length ? g.map((x, i) => `<div class="rrow"><div><strong>${esc(x.domain)}</strong><div class="src" style="margin:2px 0 0">${esc(new Date(x.generatedAt).toLocaleString())}</div></div><div class="da"><button type="button" class="ghost" data-w="${i}">View here</button></div></div>`).join('') : wsNone('No scans in this tab yet.'));
+      box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => wsDownload(b.dataset.x)); box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => loadWorkspace(+b.dataset.w)); return; }
+    const { ok, data } = await api('GET', '/api/reports'), box = $('wsRep'); if (!box) return; if (!ok) { box.textContent = 'Could not load reports.'; return; }
+    box.innerHTML = wsNone('Same saved reports as My Reports. A report is generated from persisted scan data' + (WS.R && WS.R.risk && WS.R.cached ? ' (this one was served from cache).' : '.')) + '<div class="da" style="margin:8px 0"><button type="button" data-x="docx">Download Word</button><button type="button" data-x="pdf">Download PDF</button><button type="button" data-x="json">Download JSON</button></div><div id="wsMsg" class="src"></div>' +
+      (data.reports.length ? data.reports.map(r => `<div class="rrow"><div><strong>${esc(r.domain)}</strong> <span class="tag">${esc(r.risk || '—')}</span><div class="src" style="margin:2px 0 0">${esc(new Date(r.createdAt || r.created_at).toLocaleString())}</div></div><div class="da"><button type="button" class="ghost" data-w="${+r.id}">View here</button></div></div>`).join('') : wsNone('No saved reports yet.'));
+    box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => wsDownload(b.dataset.x));
+    api('GET', '/api/engines').then(e => { if (e.ok && $('wsRep')) $('wsRep').insertAdjacentHTML('beforeend', '<h3>Optional tool availability</h3>' + wsNone(e.data.note) + '<ul>' + e.data.engines.map(t => `<li>${esc(t.name)}: <strong>${t.installed ? 'detected' : 'not installed'}</strong> <span class="src">(${esc(t.license)}; ${t.usedInScans ? 'used in scans' : 'not used by scans'})</span></li>`).join('') + '</ul>'); }); box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => loadWorkspace(+b.dataset.w));
+  }
+  const MODKEYS = { domain: ['whois', 'rdap', 'dns', 'infra'], sub: ['subdomains', 'subdomainStatus', 'externalTools'], mail: ['profile', 'emailAuth', 'hardening', 'externalEmails'], social: ['profile', 'github'], hist: ['wayback', 'waybackUrls', 'timeline', 'changes'], security: ['securityHeaders', 'ssl', 'emailAuth', 'hardening'], technology: ['technologies', 'website'], search: ['googleDorks'], owasp: ['owasp'], dnssec: ['dnsSecurity', 'dns', 'emailAuth', 'hardening'], cve: ['cves', 'ipIntel', 'exploitedCves'], graph: ['graph'], gdork: ['googleDorks'], threat: ['threat', 'exploitedCves', 'typosquats'], evidence: ['evidence'], reports: ['modules', 'execution', 'evidence'] };
+  function wsFindings(R) {
+    const box = $('wsFind'); if (!box) return; const all = (R && R.risk && R.risk.findings) || [];
+    if (!all.length) { box.innerHTML = '<h3>Findings and evidence</h3>' + wsNone('No findings in this report.'); return; }
+    const S = WS.f = WS.f || { q: '', sev: 'all', ver: 'all', sort: 'sev', page: 0 }, rank = { high: 0, medium: 1, low: 2 }, PS = 10, opt = (v, l, cur) => `<option value="${v}"${cur === v ? ' selected' : ''}>${l}</option>`;
+    box.innerHTML = '<h3>Findings and evidence</h3><div class="da" style="margin:6px 0"><input id="wsFQ" type="search" placeholder="Search ID, text or source" aria-label="Search findings" value="' + esc(S.q) + '">' +
+      '<select id="wsFS" aria-label="Severity">' + opt('all', 'Any severity', S.sev) + opt('high', 'High', S.sev) + opt('medium', 'Medium', S.sev) + opt('low', 'Low', S.sev) + '</select>' +
+      '<select id="wsFV" aria-label="Verification">' + opt('all', 'Any verification', S.ver) + opt('VERIFIED', 'Verified', S.ver) + opt('PARTIALLY VERIFIED', 'Partially verified', S.ver) + opt('UNVERIFIED', 'Unverified', S.ver) + '</select>' +
+      '<select id="wsFO" aria-label="Sort">' + opt('sev', 'Sort: severity', S.sort) + opt('id', 'Sort: ID', S.sort) + opt('ver', 'Sort: verification', S.sort) + '</select></div><div id="wsFL"></div><div class="da" id="wsFP"></div>' +
+      ((R.unobservedFindings || []).length ? '<h4>Previously observed, not confirmed in this scan</h4>' + R.unobservedFindings.map(f => `<details style="margin:4px 0"><summary>${esc(f.freshness)} · ${esc(f.msg)}</summary>${wsKv([['Source', f.source], ['First seen', f.firstSeenAt], ['Last seen', f.lastSeenAt], ['Availability', f.availability], ['Note', f.note]])}</details>`).join('') : '');
+    const draw = () => {
+      let l = all.filter(f => (S.sev === 'all' || f.sev === S.sev) && (S.ver === 'all' || f.verification === S.ver) && (!S.q || (f.id + ' ' + f.msg + ' ' + f.source).toLowerCase().includes(S.q.toLowerCase())));
+      l = l.slice().sort((a, b) => S.sort === 'id' ? String(a.id).localeCompare(String(b.id)) : S.sort === 'ver' ? String(a.verification).localeCompare(String(b.verification)) : ((rank[a.sev] ?? 3) - (rank[b.sev] ?? 3)) || String(a.id).localeCompare(String(b.id)));
+      const pages = Math.max(1, Math.ceil(l.length / PS)); S.page = Math.min(S.page, pages - 1);
+      $('wsFL').innerHTML = l.slice(S.page * PS, S.page * PS + PS).map(f => `<details style="margin:4px 0"><summary><strong>${esc(String(f.sev).toUpperCase())}</strong> ${esc(f.id || '')} · ${esc(f.verification || '')} · ${esc(f.msg)}</summary>${wsKv([['Finding ID', f.id], ['Verification', f.verification], ['Confidence', f.confidence], ['Source', f.source], ['Collection method', f.method], ['Collected', f.collectedAt || f.at], ['First seen', f.firstSeenAt], ['Last seen', f.lastSeenAt], ['Freshness', f.freshness], ['Availability', f.availability], ['Labelled', f.verifiedAt], ['Limitation', f.limitation], ['Related findings', f.related]])}</details>`).join('') || wsNone('No findings match the filter.');
+      $('wsFP').innerHTML = `<button type="button" class="ghost" id="wsFPrev"${S.page === 0 ? ' disabled' : ''}>Previous</button><span class="src">Page ${S.page + 1} of ${pages} · ${l.length} finding${l.length === 1 ? '' : 's'}</span><button type="button" class="ghost" id="wsFNext"${S.page >= pages - 1 ? ' disabled' : ''}>Next</button>`;
+      $('wsFPrev').onclick = () => { S.page--; draw(); }; $('wsFNext').onclick = () => { S.page++; draw(); };
+    };
+    $('wsFQ').oninput = e => { S.q = e.target.value; S.page = 0; draw(); }; $('wsFS').onchange = e => { S.sev = e.target.value; S.page = 0; draw(); }; $('wsFV').onchange = e => { S.ver = e.target.value; S.page = 0; draw(); }; $('wsFO').onchange = e => { S.sort = e.target.value; draw(); };
+    draw();
+  }
+  function wsTimeline(R) { const ev = ((R || {}).execution || {}).events || []; if (!ev.length) return '<h3>Execution timeline</h3><p class="src">No execution events were recorded for this report (it predates this feature).</p>';
+    return '<h3>Execution timeline</h3><p class="src">Recorded when this report was first collected' + (R.cached ? ' (served from cache)' : '') + '.</p><ul>' + ev.map(e => `<li>${esc(new Date(e.at).toLocaleTimeString())} · ${esc(e.type.replace(/_/g, ' '))}${e.collector ? ': ' + esc(e.collector) : ''}${e.ms != null ? ' · ' + esc(e.ms) + ' ms' : ''}${e.attempts > 1 ? ' · ' + esc(e.attempts) + ' attempts' : ''}${e.error ? ' · ' + esc(e.error) : ''}${e.detail ? ' · ' + esc(e.detail) : ''}</li>`).join('') + '</ul>'; }
+  function wsDraw() {
+    $('wsTabs').innerHTML = WMOD.map(([k, l]) => `<span class="pill chip ${k === WS.tab ? 'on' : ''}" role="tab" tabindex="0" data-t="${k}">${esc(l)}</span>`).join('');
+    if (!WS.R) { $('wsBody').innerHTML = wsNone('No saved investigation yet. Run a scan first; then every module here shows its real results.'); return; }
+    $('wsHead').textContent = WS.R.domain + ' · generated ' + new Date(WS.R.generatedAt).toLocaleString() + (WS.R.cached ? ' · cached data' : '');
+    const contractKey = { domain: 'domain', sub: 'subdomains', mail: 'contacts', social: 'social', hist: 'historical', security: 'security', technology: 'technology', search: 'search', owasp: 'owasp', dnssec: 'dns-security', cve: 'cve', graph: 'graph', gdork: 'google-dorking', threat: 'threat', evidence: 'evidence', reports: 'reports' }[WS.tab];
+    const mr = (WS.R.modules || []).find(m => m.module === contractKey);
+    const statusLine = mr ? `<div class="section-intro"><strong>Backend status:</strong> <span class="tag ${mr.status === 'Completed' ? 'good' : 'warn'}">${esc(mr.status)}</span> · ${esc(mr.count)} result(s) · collected ${esc(mr.collectedAt || WS.R.generatedAt)}${mr.errors.length ? ` · ${esc(mr.errors.join('; '))}` : ''}<br><strong>Sources:</strong> ${esc(mr.source.map(s => s.name).join(', '))}${mr.limitation ? `<br><strong>Limitation:</strong> ${esc(mr.limitation)}` : ''}</div>` : '';
+    $('wsBody').innerHTML = statusLine + WP[WS.tab](WS.R);
+    const moduleActions = [];
+    if (MODSECT[WS.tab]) moduleActions.push('<button type="button" class="ghost" data-mx="docx">Word (this module)</button><button type="button" class="ghost" data-mx="pdf">PDF (this module)</button>');
+    if (MODKEYS[WS.tab]) moduleActions.push('<button type="button" class="ghost" id="wsModJson">Download this module (JSON)</button>');
+    if (moduleActions.length) {
+      $('wsBody').insertAdjacentHTML('afterbegin', '<div class="module-actions">' + moduleActions.join('') + '</div>');
+      $('wsBody').querySelectorAll('[data-mx]').forEach(b => { b.onclick = () => wsDownload(b.dataset.mx, MODSECT[WS.tab]); });
+      if ($('wsModJson')) $('wsModJson').onclick = () => { const o = { domain: WS.R.domain, generatedAt: WS.R.generatedAt, investigationId: WS.R.investigationId || null, module: WS.tab, moduleResult: mr || null }; MODKEYS[WS.tab].forEach(k => { if (WS.R[k] !== undefined) o[k] = WS.R[k]; });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type: 'application/json' })); a.download = WS.R.domain + '-' + WS.tab + '.json'; a.click(); };
+    }
+    if (WS.tab === 'graph') wsGraph(WS.R); if (WS.tab === 'gdork') wsDorks(WS.R); if (WS.tab === 'reports') { wsReports(); if ($('wsTl')) $('wsTl').innerHTML = wsTimeline(WS.R); wsFindings(WS.R); }
+    if (WS.tab === 'search' && $('wsQGo')) $('wsQGo').onclick = () => { const v = $('wsQ').value.trim(); if (v) window.open('https://www.google.com/search?q=' + encodeURIComponent('site:' + WS.R.domain + ' ' + v), '_blank', 'noopener'); };
+  }
+  async function loadWorkspace(id) {
+    if (GUEST) { const g = GS.get(); WS.R = (g[id || 0] || {}).data || null; wsDraw(); $('wsTabs').onclick = e => { const t = e.target.closest('[data-t]'); if (t) { WS.tab = t.dataset.t; wsDraw(); } }; $('wsTabs').onkeydown = e => { const t = e.target.closest('[data-t]'); if (t && e.key === 'Enter') { WS.tab = t.dataset.t; wsDraw(); } }; return; }
+    if (!id) { const l = await api('GET', '/api/reports'); id = l.ok && (l.data.reports.find(x => x.kind !== 'ip') || {}).id; }
+    WS.R = null; if (id) { const r = await api('GET', '/api/reports/' + id); if (r.ok && r.data.kind !== 'ip') WS.R = r.data; else if (r.ok) $('wsBody').textContent = 'That saved item is an IP lookup; open it from My Reports.'; else $('wsBody').textContent = 'Could not load that report.'; }
+    wsDraw(); $('wsTabs').onclick = e => { const t = e.target.closest('[data-t]'); if (t) { WS.tab = t.dataset.t; wsDraw(); } };
+    $('wsTabs').onkeydown = e => { const t = e.target.closest('[data-t]'); if (t && e.key === 'Enter') { WS.tab = t.dataset.t; wsDraw(); } };
+  }
+  document.addEventListener('click', e => { if (e.target && e.target.id === 'wsNew') showView('dashboard'); });
+  document.addEventListener('click', e => { if (e.target && e.target.id === 'rerunBtn') { input.value = window.__lastDomain || ''; showView('dashboard'); if (!consent.checked) { hideAll(); showError('Tick the confirmation box ("I own this domain or am authorised"), then press Re-run again.'); return; } window.__refresh = true; runRecon(); } });
+  document.addEventListener('click', async e => { const jc = e.target && e.target.closest && e.target.closest('[data-jc]'); if (jc) { await api('POST', '/api/jobs/' + jc.dataset.jc + '/cancel'); loadOverview(); return; } const o = e.target && e.target.closest && e.target.closest('[data-ro]'); if (o) { const r = await api('GET', '/api/reports/' + o.dataset.ro); if (r.ok) { hideAll(); if (r.data.kind === 'ip') renderIp(r.data); else renderReport(r.data); showView('dashboard'); } } });
+  document.addEventListener('click', e => { const q = e.target && e.target.closest && e.target.closest('[data-qa]'); if (q) { WS.tab = q.dataset.qa; showView('workspace'); } });
+  const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } }, lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
+  function syncSettings() { $('setTheme').value = lsGet('theme') || 'system'; $('setDays').value = lsGet('softinza.days') || '14'; }
+  document.addEventListener('change', e => {
+    if (e.target.id === 'setTheme') { const v = e.target.value; lsSet('theme', v === 'system' ? null : v); document.documentElement.dataset.theme = v === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : v; }
+    if (e.target.id === 'setDays') { lsSet('softinza.days', e.target.value); $('setMsg').textContent = 'Saved.'; }
+  });
+  document.addEventListener('click', e => { if (e.target.id === 'setClearDorks') { lsSet('softinza.dorkpresets', null); $('setMsg').textContent = 'Saved dork filters cleared.'; } });
+  document.addEventListener('click', e => {
+    const card = e.target.closest && e.target.closest('[data-module-tab]');
+    if (card) { e.preventDefault(); WS.R = lastData || WS.R; WS.tab = card.dataset.moduleTab; showView('workspace'); return; }
+    const sc = e.target.closest && e.target.closest('[data-sc]'); if (sc) {
+      WS.tab = sc.dataset.sc;
+      document.querySelectorAll('#scList [data-sc]').forEach(b => b.classList.toggle('active', b === sc));
+      showView('workspace');
+      revealScanCenter();
+      $('sidebar').classList.remove('open');
+    }
+  });
+  async function loadOverview() {
+    if (GUEST) { const g = GS.get(), nf = g.reduce((n, x) => n + (((x.data.risk || {}).findings || []).length), 0), cc = (n, l) => `<div style="display:inline-block;min-width:120px;margin:6px 14px 6px 0"><div style="font-size:26px;font-weight:700">${esc(n)}</div><div class="src">${esc(l)}</div></div>`;
+      $('ovCards').innerHTML = cc(g.length, 'Scans in this tab') + cc(nf, 'Findings in this tab'); $('ovNote').textContent = 'Guest dashboard: only scans from this browser tab. Sign in to keep history and see analytics.';
+      ['ovChart', 'ovSev', 'ovRisk', 'ovCov', 'ovMod', 'ovSrc', 'ovFail', 'ovAudit', 'ovLF', 'ovRR', 'ovSH', 'ovJobs'].forEach(i => { $(i).innerHTML = '<p class="src">Available after signing in.</p>'; });
+      $('ovRecent').innerHTML = g.length ? g.map(x => `<div class="rrow"><div><strong>${esc(x.domain)}</strong> <span class="tag">${esc((x.data.risk || {}).level || '—')}</span><div class="src" style="margin:2px 0 0">${esc(new Date(x.generatedAt).toLocaleString())}</div></div></div>`).join('') : '<p class="src">No scans in this tab yet.</p>';
+      $('ovLatest').disabled = !g.length; $('ovLatest').onclick = () => { if (g[0]) { hideAll(); renderReport(g[0].data); showView('dashboard'); } }; $('ovNew').onclick = () => showView('dashboard'); return; }
+    const { ok, data: d } = await (() => { const dv = lsGet('softinza.days'); if ($('ovDays') && dv && !window.__daysInit) { $('ovDays').value = dv; window.__daysInit = true; } return api('GET', '/api/dashboard?days=' + ($('ovDays') ? $('ovDays').value : 14)); })();
+    if (!ok) { $('ovCards').textContent = 'Could not load dashboard data.'; return; }
+    const c = (n, l) => `<div style="display:inline-block;min-width:120px;margin:6px 14px 6px 0"><div style="font-size:26px;font-weight:700">${esc(n)}</div><div class="src">${esc(l)}</div></div>`;
+    $('ovCards').innerHTML = c(d.total, 'Total scans') + c(d.completed, 'Completed') + c(d.failed, 'Failed') + c(d.findings, 'Findings (fresh scans)') + c(d.reports, 'Saved reports') + c(d.partial, 'Completed with gaps') + c(d.cancelled, 'Cancelled') + c(d.verified, 'Verified findings');
+    $('ovNote').textContent = d.trackedSince ? 'Scan history tracked since ' + new Date(d.trackedSince).toLocaleDateString() + '. Earlier scans were not recorded.' : 'No scans recorded yet. Run a scan to see activity here.';
+    const max = Math.max(1, ...d.series.map(s => s.scans)), W = 36, H = 120;
+    $('ovChart').innerHTML = d.total ? `<svg role="img" aria-label="Scans per day" width="${d.series.length * W}" height="${H + 34}">` + d.series.map((s, i) => { const h = Math.round(s.scans / max * H);
+      return `<g><title>${esc(s.date)}: ${s.scans} scans, ${s.failed} failed</title><rect x="${i * W + 6}" y="${H - h}" width="${W - 12}" height="${h}" fill="currentColor" opacity=".7"/><text x="${i * W + W / 2}" y="${H + 14}" font-size="9" text-anchor="middle" fill="currentColor">${esc(s.date.slice(5))}</text><text x="${i * W + W / 2}" y="${H - h - 3}" font-size="10" text-anchor="middle" fill="currentColor">${s.scans || ''}</text></g>`; }).join('') + '</svg>' : '<p class="src">No data yet.</p>';
+    $('ovRecent').innerHTML = d.recent.length ? d.recent.map(r => `<div class="rrow"><div><strong>${esc(r.domain || '—')}</strong> <span class="tag">${esc(r.status)}${r.cached ? ' · cached' : ''}</span> <span class="tag">${esc(r.risk || '—')}</span><div class="src" style="margin:2px 0 0">${esc(new Date(r.createdAt).toLocaleString())} · ${esc(r.findings)} findings</div></div></div>`).join('') : '<p class="src">No activity yet.</p>';
+    const sv = d.severity || {}, st = (sv.high || 0) + (sv.medium || 0) + (sv.low || 0);
+    $('ovSev').innerHTML = st ? [['High', sv.high, '#c62828'], ['Medium', sv.medium, '#d9822b'], ['Low', sv.low, '#3f72af']].map(([l, n, col]) => `<div style="margin:4px 0"><span style="display:inline-block;min-width:80px">${l}</span><span style="display:inline-block;height:12px;width:${Math.max(n ? 4 : 0, Math.round(n / st * 60))}%;background:${col};vertical-align:middle"></span> ${esc(n)}</div>`).join('') + '<p class="src">Counts findings, not confirmed vulnerabilities; unverified items are included.</p>' : '<p class="src">No findings recorded yet.</p>';
+    const tot = d.risk.reduce((s, x) => s + x.n, 0);
+    $('ovRisk').innerHTML = tot ? d.risk.map(x => `<div style="margin:4px 0"><span style="display:inline-block;min-width:90px">${esc(x.risk)}</span><span style="display:inline-block;height:12px;width:${Math.max(4, Math.round(x.n / tot * 60))}%;background:currentColor;opacity:.6;vertical-align:middle"></span> ${esc(x.n)}</div>`).join('') + '<p class="src">Fresh domain scans only. Overall risk is a summary, not proof of a vulnerability.</p>' : '<p class="src">No completed scans yet.</p>';
+    const cm = Object.entries(d.coverage || {});
+    $('ovCov').innerHTML = cm.length ? cm.map(([m, c]) => { const t = c.ok + c.nodata + c.failed; return `<div style="margin:6px 0"><div class="src" style="margin:0">${esc(m)}: ${c.ok} ok · ${c.nodata} no data · ${c.failed} failed/blocked</div><div style="display:flex;height:10px;border-radius:4px;overflow:hidden" role="img" aria-label="${esc(m)} coverage"><span style="flex:${c.ok};background:#2f855a"></span><span style="flex:${c.nodata};background:#b7791f"></span><span style="flex:${c.failed};background:#c53030"></span></div></div>`; }).join('') : '<p class="src">No saved reports yet.</p>';
+    api('GET', '/api/jobs').then(jr => { const js = jr.ok ? jr.data.jobs : [], act = js.some(x => ['queued', 'running'].includes(x.status));
+      $('ovJobs').innerHTML = js.length ? js.map(x => `<div class="rrow"><div><strong>${esc(x.domain)}</strong> <span class="tag">${esc(x.status)}${x.status === 'queued' ? ' #' + esc(x.queuePosition) : ''}</span><div class="src" style="margin:2px 0 0">${esc(new Date(x.createdAt).toLocaleString())} · ${esc(x.done)} collectors finished · ${esc(x.failed)} failed${x.error ? ' · ' + esc(x.error) : ''}</div></div><div class="da">${x.status === 'completed' && x.reportId ? `<button type="button" class="ghost" data-ro="${+x.reportId}">Open</button>` : ''}${['queued', 'running'].includes(x.status) ? `<button type="button" class="ghost" data-jc="${esc(x.id)}">Cancel</button>` : ''}</div></div>`).join('') : '<p class="src">No background scans yet. Tick "Run in the background" when you start a scan.</p>';
+      clearTimeout(window.__jobT); if (act) window.__jobT = setTimeout(() => { if (document.querySelector('.view.on')?.id === 'view-overview') loadOverview(); }, 3000); });
+    $('ovLF').innerHTML = (d.latestFindings || []).length ? d.latestFindings.map(f => `<div class="src" style="margin:3px 0"><span class="tag">${esc(String(f.sev).toUpperCase())}</span> ${esc(f.id || '')} · ${esc(f.verification || '')} · ${esc(f.freshness || 'not tracked')} · ${esc(f.msg)} <em>(${esc(f.domain)}; last seen ${esc(f.lastSeenAt || 'n/a')})</em></div>`).join('') + '<p class="src">The most recent findings across your scans. Open a report for sources and limitations.</p>' : '<p class="src">No findings yet.</p>';
+    $('ovRR').innerHTML = (d.recentReports || []).length ? d.recentReports.map(r => `<div class="rrow"><div><strong>${esc(r.domain)}</strong> <span class="tag">${esc(r.kind === 'ip' ? 'IP lookup' : (r.risk || '—'))}</span><div class="src" style="margin:2px 0 0">${esc(new Date(r.createdAt).toLocaleString())}</div></div><div class="da"><button type="button" class="ghost" data-ro="${+r.id}">Open</button></div></div>`).join('') : '<p class="src">No saved reports yet.</p>';
+    api('GET', '/api/sources').then(sr => { $('ovSH').innerHTML = sr.ok && sr.data.sources.length ? sr.data.sources.map(x => `<div class="src" style="margin:3px 0"><strong>${esc(x.collector)}</strong> · ${esc(x.state)} · ${esc(x.runs)} runs · ${esc(Math.round(x.ok / x.runs * 100))}% ok · avg ${esc(x.avgMs)} ms${x.lastSuccess ? ' · last success ' + esc(new Date(x.lastSuccess).toLocaleString()) : ''}${x.lastFailure ? ' · last failure ' + esc(new Date(x.lastFailure).toLocaleString()) : ''}${x.failureStreak > 1 ? ' · ' + esc(x.failureStreak) + ' failures in a row' : ''}${x.circuit && x.circuit.open ? ' · <strong>circuit open, skipped for ' + esc(x.circuit.retryInSec) + ' s</strong>' : ''}</div>`).join('') + '<p class="src">Health is the most recent run of each collector across all signed-in scans. Third-party sources that keep failing to respond are skipped for a few minutes (circuit breaker), then tried once again.</p>' : '<p class="src">No source health data yet.</p>'; });
+    const mods = d.modules || [], mx = Math.max(1, ...mods.map(x => x.runs));
+    $('ovMod').innerHTML = mods.length ? mods.map(m => `<div style="margin:3px 0"><span style="display:inline-block;min-width:130px">${esc(m.collector)}</span><span style="display:inline-block;height:10px;width:${Math.max(3, Math.round(m.runs / mx * 55))}%;background:currentColor;opacity:.6;vertical-align:middle"></span> ${esc(m.runs)}</div>`).join('') + '<p class="src">Counts collector runs in your fresh scans. Cached reports run nothing, so they add no runs.</p>' : '<p class="src">No collector runs recorded yet.</p>';
+    $('ovSrc').innerHTML = mods.length ? mods.map(m => { const bad = m.runs - m.ok; return `<div style="margin:6px 0"><div class="src" style="margin:0">${esc(m.collector)}: ${esc(m.ok)} ok · ${esc(bad)} failed</div><div style="display:flex;height:10px;border-radius:4px;overflow:hidden" role="img" aria-label="${esc(m.collector)} source status"><span style="flex:${m.ok};background:#2f855a"></span><span style="flex:${bad};background:#c53030"></span></div></div>`; }).join('') : '<p class="src">No collector runs recorded yet.</p>';
+    $('ovFail').innerHTML = (d.failedRecent || []).length ? d.failedRecent.map(f => `<div class="src" style="margin:3px 0">${esc(new Date(f.createdAt).toLocaleString())} · <strong>${esc(f.collector)}</strong> on ${esc(f.domain)}${f.error ? ' · ' + esc(f.error) : ''}</div>`).join('') : '<p class="src">No failed tasks recorded.</p>';
+    $('ovAudit').innerHTML = (d.audit || []).length ? d.audit.map(a => `<div class="src" style="margin:3px 0">${esc(new Date(a.createdAt).toLocaleString())} · ${esc(a.action.replace(/_/g, ' '))}${a.detail ? ' · ' + esc(a.detail) : ''}</div>`).join('') : '<p class="src">No activity recorded yet.</p>';
+    $('ovDays').onchange = loadOverview; $('ovLatest').disabled = !d.latestReportId;
+    $('ovLatest').onclick = async () => { const r = await api('GET', '/api/reports/' + d.latestReportId); if (r.ok) { hideAll(); renderReport(r.data); showView('dashboard'); } };
+    $('ovNew').onclick = () => showView('dashboard');
+  }
+  async function loadReports() {
+    const { ok, data } = await api('GET', '/api/reports'), box = $('reportsList');
+    if (!ok) { box.textContent = 'Could not load reports.'; return; }
+    $('repCount').textContent = data.reports.length;
+    box.innerHTML = data.reports.length ? data.reports.map(r => `<div class="rrow"><div><strong>${esc(r.domain)}</strong> <span class="tag">${esc(r.risk || '—')}</span><div class="src" style="margin:2px 0 0">${esc(new Date(r.createdAt).toLocaleString())}</div></div><div class="da"><button type="button" data-open="${esc(r.id)}">Open</button><button type="button" class="ghost" data-del="${esc(r.id)}">Delete</button></div></div>`).join('') : 'No saved reports yet. Run one from the Dashboard and it is saved here automatically.';
+  }
+  $('reportsList').onclick = async e => {
+    const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+    if (o) { const { ok, data } = await api('GET', '/api/reports/' + o.dataset.open); if (!ok) { $('reportsList').insertAdjacentHTML('afterbegin', '<p class="fmsg" style="color:var(--bad)">Could not open that report: ' + esc(data.error || 'unknown error') + '</p>'); return; } hideAll(); if (data.kind === 'ip') { renderIp(data); showView('dashboard'); } else { renderReport(data); showView('dashboard'); } }
+    if (d && confirm('Delete this saved report?')) { await api('DELETE', '/api/reports/' + d.dataset.del); loadReports(); refreshMe(); }
+  };
+  function fillAccount() {
+    if (!ME) return; const u = ME.user, r = ME.rate;
+    $('acctInfo').innerHTML = kv('Email', esc(u.email)) + kv('Member since', esc(new Date(u.createdAt).toLocaleDateString())) + kv('Saved reports', esc(ME.reportCount));
+    $('acctName').value = u.name || '';
+    $('acctUsage').innerHTML = kv('Reports this window', `${esc(r.limit - r.remaining)} of ${esc(r.limit)} used`) + kv('Window', `${esc(r.windowMin)} minutes`) + kv('Next slot in', r.remaining < r.limit && r.resetInSec ? esc(fmt(r.resetInSec)) : '—');
+  }
+  const msg = (id, t, good) => { const e = $(id); e.textContent = t; e.style.color = good ? 'var(--ok)' : 'var(--bad)'; };
+  $('nameForm').onsubmit = async e => { e.preventDefault(); const r = await api('POST', '/api/account/profile', { name: $('acctName').value }); msg('nameMsg', r.ok ? 'Saved.' : (r.data.error || 'Failed'), r.ok); if (r.ok) boot(); };
+  $('pwForm').onsubmit = async e => { e.preventDefault(); const r = await api('POST', '/api/account/password', { current: $('pwCur').value, next: $('pwNew').value }); msg('pwMsg', r.ok ? 'Password changed. Other devices were signed out.' : (r.data.error || 'Failed'), r.ok); if (r.ok) e.target.reset(); };
+  $('delForm').onsubmit = async e => { e.preventDefault(); if (!confirm('Permanently delete your account and all saved reports?')) return; const r = await api('POST', '/api/account/delete', { password: $('delPw').value }); if (r.ok) location.href = '/login'; else msg('delMsg', r.data.error || 'Failed', false); };
+
+  // ---- 14 modules: status tiles (Loading / OK / Warning / Unavailable), ordering and source lines
+  const MODS = [[1, 'Domain Intelligence', ['domain']], [2, 'Subdomain Intelligence', ['sub']], [3, 'Email / FQDN Intelligence', ['mail']], [4, 'Social Intelligence', ['social']],
+    [5, 'Historical Intelligence', ['hist']], [6, 'SSL & Security', ['security']], [7, 'Technology Intelligence', ['technology']], [8, 'Search & Dorks', ['search']],
+    [9, 'OWASP Mapping', ['owasp']], [10, 'DNS Security', ['dnssec']], [11, 'CVE Intelligence', ['cve']], [12, 'Relationship Graph', ['graph']],
+    [13, 'Google Dorking', ['gdork']], [14, 'Threat Intelligence', ['threat']], [15, 'Evidence', ['evidence']], [16, 'Report Engine', ['reports']]];
+  const COLL = { DNS: [1], WHOIS: [1], RDAP: [1], Subdomains: [2], SSL: [2], 'IP & ASN': [3], 'Company profile': [4, 5, 10, 11], 'SPF/DMARC': [6], 'DNS hardening': [6], 'security.txt': [8], 'Security headers': [8], Website: [8], 'robots.txt': [8], Sitemap: [8], Wayback: [8], 'Archived URLs': [7], Lookalikes: [9], 'Threat feeds': [9], 'CISA KEV': [9] };
+  const SRC = { risk: 'Computed from all modules', dork: 'Query builder only; searches run in your own browser', whois: 'WHOIS servers', rdap: 'RDAP (rdap.org)', dns: 'Public DNS resolvers', sub: 'crt.sh, AlienVault OTX, Anubis, public DNS', ip: 'RIPEstat, Shodan InternetDB (unverified), CISA KEV',
+    company: 'Target website (JSON-LD, Open Graph)', site: 'Target website homepage', social: 'Site links, structured data, GitHub API', sec: 'TLS handshake, HTTP response headers, public DNS (modules 2, 6, 8)', hist: 'Wayback Machine CDX', inv: 'Target website', robots: 'Target robots.txt and sitemap.xml',
+    wayback: 'Wayback Machine CDX', threat: 'OpenPhish, URLhaus (optional), CISA KEV', typo: 'DNS permutation lookups', media: 'Target website', foot: 'GitHub API, target website', time: 'RDAP, TLS, Wayback, local scan history', graph: 'Derived from all modules', evid: 'This report' };
+  const MT = { loading: 'Loading', ok: 'OK', warn: 'Warning', na: 'Unavailable', idle: 'Pending' };
+  let modState = {};
+  const modStatus = n => { const s = modState[n]; if (!s) return 'idle'; if (s.fixed) return s.fixed; if (!s.total || s.done < s.total) return 'loading'; return s.bad === 0 ? 'ok' : s.bad >= s.total ? 'na' : 'warn'; };
+  function drawMods() {
+    $('modgrid').innerHTML = MODS.map(([n, name, ids]) => { const st = modStatus(n); return `<a class="mod ${st}" href="#workspace" data-module-tab="${ids[0]}"><span class="mn">${n}</span><span class="mname">${esc(name)}</span><span class="ms">${MT[st]}</span></a>`; }).join('');
+    document.querySelectorAll('.badge[data-mod]').forEach(b => { const st = modStatus(+b.dataset.mod); b.className = 'badge ' + st; b.textContent = MT[st]; });
+  }
+  function startModGrid() { modState = {}; MODS.forEach(([n]) => modState[n] = { total: 0, done: 0, bad: 0 }); Object.values(COLL).forEach(a => a.forEach(n => modState[n].total++)); $('modgrid').style.display = 'grid'; drawMods(); }
+  function modProgress(name, ok) { (COLL[name] || []).forEach(n => { const s = modState[n]; if (s) { s.done++; if (!ok) s.bad++; } }); drawMods(); }
+  function finishMods(data) { // final status straight from the standardized backend module contract
+    if (Array.isArray(data.modules) && data.modules.length) {
+      const map = { domain: 1, subdomains: 2, contacts: 3, social: 4, historical: 5, security: 6, technology: 7, search: 8, owasp: 9, 'dns-security': 10, cve: 11, graph: 12, 'google-dorking': 13, threat: 14, evidence: 15, reports: 16 };
+      const labels = { Completed: 'ok', Partial: 'warn', Failed: 'na', Unavailable: 'na', 'Not Found': 'warn', 'Not Assessable': 'warn', Pending: 'idle', Running: 'loading' };
+      data.modules.forEach(m => { const n = map[m.module]; if (n) modState[n] = { ...(modState[n] || {}), fixed: labels[m.status] || 'warn' }; });
+      $('modgrid').style.display = 'grid'; drawMods();
+      return;
+    }
+    // Compatibility for reports generated before the standardized module contract.
+    const bad = x => !x || x.error, st = arr => { const list = Array.isArray(arr) ? arr : []; if (!list.length) return 'na'; const b = list.filter(bad).length; return b === 0 ? 'ok' : b >= list.length ? 'na' : 'warn'; };
+    const th = data.threat || {}, pr = [data.profile];
+    const F = { 1: [data.rdap, data.whois], 2: [data.ssl], 3: [data.ipIntel], 4: [data.profile, data.website], 5: pr, 6: [data.emailAuth, data.hardening], 7: [data.waybackUrls], 8: [data.website, data.robotsTxt, data.sitemap, data.securityHeaders, data.wayback], 9: [th.openphish, data.typosquats], 10: pr, 11: pr, 12: [{}], 13: [{}], 14: [{}] };
+    setSec('evid', (data.evidence || []).map(e => kv(e.module, `${esc(e.source)}<br><small>${esc(e.status)} · confidence ${esc(e.confidence)} · ${esc(e.at)}</small>`)).join(''));
+    MODS.forEach(([n]) => modState[n] = { ...(modState[n] || {}), fixed: st(F[n]) });
+    $('modgrid').style.display = 'grid'; drawMods();
+  }
+  function decorate() {
+    const ft = document.querySelector('footer'), placed = new Set(), put = id => { const el = $(id + 'Section'); if (el && !placed.has(id)) { ft.before(el); placed.add(id); } };
+    ['risk', 'dork'].forEach(put);
+    MODS.forEach(([n, , ids]) => ids.forEach(id => { put(id); const el = $(id + 'Section'); if (el && !el.dataset.dec) { el.dataset.dec = 1; const t = el.querySelector('h2'); t.insertAdjacentHTML('beforeend', `<span class="badge" data-mod="${n}"></span>`); t.insertAdjacentHTML('afterbegin', `<span class="mnum">M${n}</span> `); } }));
+    Object.entries(SRC).forEach(([id, t]) => { const el = $(id + 'Section'); if (el) el.querySelector('h2').insertAdjacentHTML('afterend', `<div class="src">Source: ${esc(t)}</div>`); });
+  }
+
+
+  async function exportDoc(fmt) {
+    if (!requireLogin()) return;
+    const r = await fetch('/api/export/' + fmt, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ report: lastData }) });
+    if (r.status === 401 && !GUEST) { location.href = '/login'; return; }
+    if (!r.ok) { alert('Export failed'); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `softinza-${lastData.domain}.${fmt}`; a.click();
+  }
+  function drawGraph(g) {
+    const W = 760, H = 520, cx = W / 2, cy = H / 2, col = { domain: '#38bdf8', subdomain: '#a78bfa', ip: '#34d399', asn: '#10b981', nameserver: '#fbbf24', mail: '#f472b6', hosting: '#fb923c', registrar: '#94a3b8', social: '#60a5fa', lookalike: '#f87171', technology: '#c084fc' };
+    const others = g.nodes.filter(n => n.type !== 'domain'), pos = { [g.nodes[0].id]: [cx, cy] };
+    others.forEach((n, i) => { const r = i % 2 ? 235 : 160, a = (i / others.length) * 2 * Math.PI; pos[n.id] = [cx + r * 1.4 * Math.cos(a), cy + r * Math.sin(a)]; });
+    const lab = n => esc((n.type === 'social' ? n.id.replace(/^https?:\/\/(www\.)?/, '') : n.id).slice(0, 24));
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;background:#0b1220;border-radius:8px">` +
+      g.edges.map(e => pos[e.from] && pos[e.to] ? `<line x1="${pos[e.from][0]}" y1="${pos[e.from][1]}" x2="${pos[e.to][0]}" y2="${pos[e.to][1]}" stroke="#334155"/>` : '').join('') +
+      g.nodes.map(n => `<circle cx="${pos[n.id][0]}" cy="${pos[n.id][1]}" r="${n.type === 'domain' ? 10 : 5}" fill="${col[n.type] || '#94a3b8'}"/><text x="${pos[n.id][0] + 8}" y="${pos[n.id][1] + 3}" font-size="9" fill="#e2e8f0">${lab(n)}</text>`).join('') + '</svg>';
+  }
+  function exportJson() { if (!requireLogin()) return; dl(`${lastData.domain}-recon.json`, 'application/json', JSON.stringify(lastData, null, 2)); }
+  function exportHtml() {
+    if (!requireLogin()) return;
+    const secs = [...document.querySelectorAll('.section')].filter(s => s.style.display === 'block').map(s => s.outerHTML).join('');
+    dl(`${lastData.domain}-recon.html`, 'text/html', `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>OSINT report: ${esc(lastData.domain)}</title><style>${document.querySelector('style').textContent}</style></head><body><div class="container"><h1>OSINT report: ${esc(lastData.domain)}</h1><p class="subtitle">Generated ${esc(lastData.generatedAt)}</p>${secs}</div></body></html>`);
+  }
+  const consent = $('consent');
+  $('scanForm').addEventListener('submit', e => { e.preventDefault(); runRecon(); });
+  try { const t = localStorage.getItem('theme'); document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch {}
+  $('exMini').onclick = () => { input.value = 'example.com'; input.focus(); };
+  try { localStorage.removeItem('softinza_reports'); } catch {}
+  decorate();
+  boot().catch(() => { $('rate').textContent = 'Server not reachable'; });
+</script>
+</body>
+</html>

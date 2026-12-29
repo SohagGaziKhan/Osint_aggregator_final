@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terms of Use · SoftInza OSINT</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <style>
+    body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 18px;color:var(--palette-light-text);background:var(--palette-light-bg)}
+    a{color:var(--palette-light-accent)}li{margin:8px 0}.notice{padding:12px 16px;background:var(--palette-light-card-alt);border-left:4px solid var(--palette-light-accent)}
+  
+    a{color:inherit;text-decoration:underline;text-underline-offset:3px}body{color:#000}
+    .notice{border-left-color:var(--palette-light-accent)}
+    @media (prefers-color-scheme:dark){body{background:var(--palette-dark-bg);color:#fff}.notice{background:var(--palette-dark-card);color:#fff}}
+  </style>
+</head>
+<body>
+  <p><a href="/">← Back</a></p>
+  <h1>Terms of Use</h1>
+  <p class="notice">This general-use template is not legal advice. The service operator must review it for the applicable jurisdiction and deployment before publishing.</p>
+  <h2>Permitted use</h2>
+  <ul>
+    <li>Use the service only for domains and public IP addresses you own or are explicitly authorised to assess.</li>
+    <li>Do not use the service to exploit, disrupt, gain unauthorised access to, harass, or target a person or organisation.</li>
+    <li>Do not bypass rate limits, access controls, or source-provider restrictions. Optional external tools must be used passively and in accordance with their own terms.</li>
+  </ul>
+  <h2>Results and availability</h2>
+  <ul>
+    <li>Reports aggregate public-source data and ordinary HTTPS observations. Sources can be incomplete, stale, unavailable, or incorrect; a missing result is not proof that information does not exist.</li>
+    <li>Third-party index data and heuristic matches are not independent confirmation or a security audit. Validate findings before taking action.</li>
+    <li>The service may enforce quotas, restrict access, or be unavailable. It is provided without a guarantee of uninterrupted service or of any particular result.</li>
+  </ul>
+  <h2>Contact</h2>
+  <p id="contact">No service contact address has been configured.</p>
+  <p><a href="/privacy.html">Privacy Policy</a></p>
+  <script>
+    fetch("/api/public/config").then((r) => r.json()).then((c) => {
+      if (c.contact && c.contact.email) document.getElementById("contact").textContent = "Contact: " + c.contact.email;
+    }).catch(() => { document.getElementById("contact").textContent = "Contact details could not be loaded."; });
+  </script>
+</body>
+</html>

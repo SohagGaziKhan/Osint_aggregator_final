@@ -1,0 +1,1288 @@
+# SOFTINZA OSINT AGGREGATOR
+## Complete Intelligence Engine Upgrade & Backend Data Collection Enhancement — Master Development Prompt
+
+### 1. PROJECT OBJECTIVE
+
+You are a Senior OSINT Engineer, Backend Architect, Python Automation Engineer, Data Intelligence Specialist, and Full-Stack Developer.
+
+Your task is to upgrade the existing **SoftInZa OSINT Aggregator** project.
+
+The primary objective is to significantly improve the accuracy, coverage, completeness, reliability, and volume of publicly available intelligence collected from a target domain and its associated organization.
+
+The platform should collect, normalize, validate, correlate, store, and present publicly accessible intelligence from multiple legitimate sources.
+
+This is an ENGINE AND BACKEND UPGRADE PROJECT, NOT A UI REDESIGN PROJECT.
+
+### 2. ABSOLUTE UI/UX PRESERVATION RULE
+
+**DO NOT REDESIGN THE EXISTING WEBSITE.**
+
+The existing frontend design has already been established.
+
+Preserve all existing:
+
+- UI/UX design
+- Layout and page structure
+- Colors and design tokens
+- Typography and fonts
+- Sidebar and navigation
+- Dashboard structure
+- Components and interactions
+- Animations and transitions
+- Responsive behavior
+- Existing 16 tabs
+- Existing visual identity and branding
+
+Do not replace existing frontend components simply because you prefer a different implementation.
+
+Do not introduce a new design system.
+
+Do not change the visual appearance of the platform.
+
+You may make minimal frontend integration changes only when necessary to connect improved backend APIs, display additional real intelligence, support pagination, show source attribution, expose engine status, or fix existing data-rendering problems.
+
+Any such changes must follow the existing design system.
+
+**Priority: Preserve existing frontend, upgrade the intelligence infrastructure.**
+
+### 3. FIRST: AUDIT THE EXISTING PROJECT
+
+Before writing or modifying code:
+
+1. Inspect the complete project structure.
+2. Identify the existing frontend and backend technologies.
+3. Identify every existing intelligence engine.
+4. Trace how data is collected, processed, validated, stored, and returned.
+5. Identify broken, incomplete, duplicated, or unreliable collection logic.
+6. Inspect all existing API endpoints.
+7. Inspect MongoDB schemas and relationships.
+8. Identify external data sources and API dependencies.
+9. Identify timeout, rate-limit, parsing, filtering, and pagination problems.
+10. Identify why existing engines return incomplete or missing results.
+
+Create an internal audit document containing:
+
+- Existing engine inventory
+- Current data sources
+- Existing API mapping
+- Database mapping
+- Identified bugs
+- Missing functionality
+- Source reliability issues
+- Recommended fixes
+
+Do not assume that an existing engine works just because its code exists.
+
+Do not rewrite working modules unnecessarily.
+
+Back up existing data and code before making destructive changes. Preserve existing API compatibility wherever practical.
+
+### 4. INTELLIGENCE COLLECTION ARCHITECTURE
+
+Improve the existing architecture without unnecessarily replacing working infrastructure.
+
+Use a modular, independently testable intelligence-engine architecture.
+
+Recommended responsibilities:
+
+**Existing Backend — Node.js / Express**
+
+- API management
+- Investigation orchestration
+- Authentication
+- Guest sessions
+- MongoDB integration
+- Job management
+- Data normalization
+- Caching
+- Result aggregation
+- Report generation
+- Frontend API integration
+
+**Python Intelligence Workers**
+
+Introduce Python workers where they provide meaningful improvements in:
+
+- Subdomain discovery
+- Public webpage extraction
+- Historical data processing
+- Technology fingerprinting
+- DNS analysis
+- Data normalization
+- Evidence processing
+- Large-scale public dataset processing
+
+Do not migrate everything to Python unnecessarily.
+
+Keep Node.js and Python responsibilities clearly separated.
+
+Use internal APIs or a reliable job queue to communicate between workers.
+
+Recommended optional infrastructure:
+
+- Redis
+- BullMQ or an equivalent job queue
+- Python worker processes
+- MongoDB
+- Configurable concurrency
+- Request timeout management
+- Retry mechanisms
+- Source-level caching
+
+All workers must be independently testable.
+
+### 5. THE 16 EXISTING INTELLIGENCE MODULES
+
+The following 16 tabs must remain exactly as they currently exist.
+
+Do not rename, remove, reorder, or redesign them.
+
+01. Domain Intelligence
+
+02. Subdomain Intelligence
+
+03. Email / FQDN Intelligence
+
+04. Social Intelligence
+
+05. Historical Intelligence
+
+06. SSL & Security
+
+07. Technologies
+
+08. Search & Dorks
+
+09. OWASP Mapping
+
+10. DNS Security
+
+11. CVE Intelligence
+
+12. Relationship Graph
+
+13. Google Dorking
+
+14. Threat Intelligence
+
+15. Evidence
+
+16. Reports
+
+Every module must receive real backend intelligence from its corresponding engine.
+
+Do not create frontend-only findings.
+
+Do not use fabricated data, hardcoded example results, random values, or fake statistics.
+
+---
+
+# 6. ENGINE IMPLEMENTATION REQUIREMENTS
+
+## ENGINE 01 — DOMAIN INTELLIGENCE
+
+Upgrade domain information collection.
+
+Collect:
+
+- Domain name
+- Root domain
+- Domain variations
+- RDAP information
+- WHOIS information where available
+- Registrar
+- Registration date
+- Expiration date
+- Last updated date
+- Domain status codes
+- Nameservers
+- DNS records
+- Associated IP addresses
+- IPv4
+- IPv6
+- Organization information where publicly available
+- Country and location information where publicly available
+- Public registration information
+- Hosting and infrastructure indicators
+
+Use RDAP as the preferred structured registration source and WHOIS as a fallback.
+
+Never invent private registrant information.
+
+Clearly distinguish unavailable, redacted, and genuinely missing information.
+
+## ENGINE 02 — SUBDOMAIN DISCOVERY ENGINE
+
+This is one of the highest-priority engines.
+
+The existing subdomain discovery system must be significantly improved.
+
+A single source is insufficient.
+
+Implement multi-source passive subdomain discovery.
+
+Potential sources:
+
+- crt.sh
+- Cert Spotter
+- Certificate Transparency datasets
+- RapidDNS
+- Public passive DNS datasets
+- DNS enumeration datasets
+- Other legitimate public intelligence providers
+- Publicly accessible domain-related datasets
+
+Implement:
+
+1. Multi-source collection
+2. Parallel source processing with bounded concurrency
+3. Duplicate removal
+4. Wildcard DNS detection
+5. DNS resolution
+6. A record extraction
+7. AAAA record extraction
+8. CNAME extraction
+9. Current activity validation
+10. Historical discovery tracking
+11. Source attribution
+12. Collection timestamps
+13. Confidence calculation
+14. Pagination for large result sets
+
+Every discovered subdomain should include:
+
+- Subdomain
+- Root domain
+- Discovery source
+- First discovered timestamp, when available
+- Last observed timestamp, when available
+- DNS resolution status
+- IP addresses
+- Record types
+- Collection timestamp
+- Confidence
+- Verification status
+
+Important distinctions:
+
+- Discovered does not mean currently active.
+- DNS unresolved does not automatically mean invalid.
+- A historical subdomain must not be presented as a currently active subdomain.
+- Wildcard results must not create thousands of false positives.
+
+The engine must combine multiple sources and return the maximum responsibly discoverable public coverage.
+
+Implement configurable discovery depth and collection limits.
+
+Do not claim complete enumeration when source coverage is incomplete.
+
+## ENGINE 03 — EMAIL / FQDN INTELLIGENCE
+
+Improve public email, contact information, and FQDN discovery.
+
+Automatically discover publicly accessible pages such as:
+
+- /
+- /about
+- /about-us
+- /company
+- /contact
+- /contact-us
+- /support
+- /help
+- /team
+- /management
+- /leadership
+- /staff
+- /careers
+- /press
+- /media
+
+Also inspect:
+
+- Sitemap URLs
+- Internal navigation
+- Footer links
+- Contact sections
+- Publicly accessible HTML documents
+- Public PDF documents where appropriate
+
+Extract:
+
+- Public email addresses
+- Public telephone numbers
+- Contact names
+- Department names
+- Job titles
+- Organization names
+- Contact page URLs
+- Public FQDNs
+- Relevant external links
+
+Implement:
+
+- Cheerio or equivalent HTML parsing
+- Python BeautifulSoup where useful
+- Playwright only for pages that require browser rendering
+- mailto link extraction
+- tel link extraction
+- Email pattern detection
+- Structured metadata extraction
+- JSON-LD extraction
+- Duplicate removal
+- Email validation without sending messages
+
+Do not generate guessed email addresses.
+
+Do not claim an MX record proves a specific email address exists.
+
+Keep the original page URL and evidence for every extracted item.
+
+## ENGINE 04 — SOCIAL INTELLIGENCE
+
+Extract publicly linked social profiles from:
+
+- Homepage
+- About pages
+- Contact pages
+- Footer
+- Header
+- Public organization pages
+- Public metadata
+- Legitimate public sources
+
+Support:
+
+- Facebook
+- Instagram
+- LinkedIn
+- YouTube
+- X / Twitter
+- TikTok
+- Pinterest
+- GitHub
+- Other relevant public platforms
+
+For each profile:
+
+- Platform
+- Profile URL
+- Discovery source
+- Original page
+- Verification status
+- Collection timestamp
+- Confidence
+
+Distinguish officially linked profiles from unverified profiles.
+
+Do not scrape private accounts or login-protected content.
+
+## ENGINE 05 — HISTORICAL INTELLIGENCE
+
+Upgrade historical website analysis.
+
+Use the Internet Archive Wayback Machine CDX API and other legitimate historical public sources.
+
+Collect and compare:
+
+- Historical snapshots
+- Homepage changes
+- Title changes
+- Metadata changes
+- URL structure changes
+- New pages
+- Removed pages
+- Major content changes
+- Website redesign indicators
+- Public company information changes
+- Historical technology indicators where evidence exists
+
+Create a chronological timeline.
+
+Implement before-and-after comparisons.
+
+Detect major changes using actual historical snapshots.
+
+Do not claim a redesign, ownership change, or business change without supporting evidence.
+
+Keep historical evidence and source URLs.
+
+## ENGINE 06 — SSL & SECURITY
+
+Improve publicly observable SSL/TLS and security configuration analysis.
+
+Collect:
+
+- TLS certificate information
+- Certificate issuer
+- Subject
+- Subject Alternative Names
+- Validity period
+- Expiration
+- Certificate chain
+- Supported TLS versions
+- Publicly observable cipher information
+- Certificate Transparency information
+- HSTS
+- Content-Security-Policy
+- X-Content-Type-Options
+- Referrer-Policy
+- Permissions-Policy
+- Other relevant security headers
+
+Add evidence-backed security observations.
+
+Differentiate:
+
+- Confirmed configuration
+- Potential security concern
+- Missing observable configuration
+- Not assessable
+
+Do not describe a missing header as proof that a website is compromised.
+
+## ENGINE 07 — TECHNOLOGY DETECTION
+
+Upgrade technology fingerprinting.
+
+Analyze:
+
+- HTML
+- JavaScript files
+- CSS
+- Response headers
+- Meta tags
+- Cookies
+- Public asset paths
+- Script references
+- Public framework indicators
+- Server response characteristics
+
+Detect:
+
+- CMS
+- Frameworks
+- Programming languages where observable
+- Web servers
+- JavaScript libraries
+- Frontend technologies
+- Backend technology indicators
+- Analytics tools
+- Advertising platforms
+- CDN providers
+- Hosting indicators
+- E-commerce platforms
+- Payment integration indicators
+
+Use reliable fingerprint signatures.
+
+Implement version detection only when evidence supports it.
+
+Every technology result must include:
+
+- Technology
+- Category
+- Detected version, if known
+- Evidence
+- Detection method
+- Source URL
+- Confidence
+
+## ENGINE 08 — SEARCH & DORKS
+
+Improve public search intelligence.
+
+Support legitimate search providers and available APIs.
+
+Collect relevant publicly indexed results for the target domain.
+
+Include:
+
+- Indexed URLs
+- Public documents
+- Public subdomains
+- Public company information
+- Public technology references
+- Public contact pages
+- Publicly available news and mentions
+- Relevant external references
+
+Implement search-provider adapters.
+
+Do not depend entirely on Google.
+
+Do not bypass CAPTCHA, anti-bot protections, access restrictions, or platform authentication.
+
+Do not collect exposed passwords, private credentials, or sensitive personal information.
+
+Clearly identify provider limitations.
+
+## ENGINE 09 — OWASP TOP 10 MAPPING
+
+Use the official OWASP Top 10 taxonomy.
+
+Support the applicable version, including OWASP Top 10:2025.
+
+Display all ten categories separately.
+
+Map observable evidence to relevant categories.
+
+For each category show:
+
+- Category ID
+- Category name
+- Description
+- Relevant evidence
+- Potential indicators
+- Confidence
+- Assessment status
+- Source
+
+Assessment statuses:
+
+- Evidence Found
+- Potential Indicator
+- No Evidence Observed
+- Not Assessable
+
+Do not claim that passive OSINT confirms an application vulnerability when it cannot.
+
+Do not conduct unauthorized exploitation.
+
+OWASP categories are security risk classifications, not a ranking of ten attacks performed against the target.
+
+## ENGINE 10 — DNS SECURITY
+
+Improve DNS intelligence and configuration analysis.
+
+Collect:
+
+- A
+- AAAA
+- CNAME
+- MX
+- NS
+- TXT
+- SOA
+- CAA
+- PTR where relevant
+
+Analyze:
+
+- DNSSEC
+- SPF
+- DMARC
+- DKIM indicators
+- Mail infrastructure
+- Nameserver configuration
+- DNS consistency
+- CAA configuration
+- Potential dangling DNS indicators
+- Publicly observable misconfiguration indicators
+
+Add relevant security observations concerning:
+
+- DNS spoofing indicators
+- DNS hijacking indicators
+- DNS tunneling indicators
+- DNS amplification exposure indicators
+- DNS rebinding risks
+- Zone transfer exposure indicators
+
+Important:
+
+Do not claim that an attack is occurring based only on ordinary DNS records.
+
+Traffic-dependent threats require traffic evidence.
+
+Zone transfer testing must be disabled by default and only performed with explicit authorization.
+
+Do not conduct DNS attacks.
+
+## ENGINE 11 — CVE INTELLIGENCE
+
+Integrate legitimate vulnerability intelligence sources.
+
+Recommended sources:
+
+- NVD
+- CISA Known Exploited Vulnerabilities
+- OSV
+- Official vendor security advisories
+- Other legitimate public vulnerability databases
+
+Correlate detected technologies with known vulnerabilities.
+
+Collect:
+
+- CVE ID
+- Description
+- CVSS score
+- Severity
+- Affected products
+- Affected versions
+- Published date
+- Modified date
+- Exploitation status when supported
+- Official reference
+- Matching evidence
+
+Implement version-aware matching.
+
+Do not claim a CVE affects the target merely because a related technology was detected.
+
+If the version is unknown, mark the result as a potential match requiring verification.
+
+Separate confirmed matches from possible matches.
+
+## ENGINE 12 — RELATIONSHIP GRAPH
+
+Upgrade the existing relationship graph engine.
+
+Build a real evidence-based relationship graph.
+
+Possible entities:
+
+- Root domain
+- Subdomains
+- IP addresses
+- Nameservers
+- Mail servers
+- Organization
+- Public email addresses
+- Social profiles
+- Technologies
+- SSL certificates
+- Historical assets
+- Publicly linked external domains
+
+Create relationships based on collected evidence.
+
+Each edge must include:
+
+- Source entity
+- Target entity
+- Relationship type
+- Evidence reference
+- Source
+- Timestamp
+- Confidence
+
+Do not infer common ownership simply because multiple domains share an IP address, CDN, or hosting provider.
+
+The graph must be generated from actual collected intelligence.
+
+## ENGINE 13 — GOOGLE DORKING
+
+Improve Google-specific query generation.
+
+Generate relevant domain-scoped search queries.
+
+Examples of query categories:
+
+- Site discovery
+- Subdomain discovery
+- Public documents
+- Public contact information
+- Public company information
+- Public indexed pages
+- Technology references
+- Historical references
+
+Use legitimate search links and supported APIs.
+
+Display:
+
+- Query
+- Purpose
+- Target domain
+- Query category
+- Search link
+- Execution status, if actually executed
+- Result source, if available
+
+Do not represent a generated query as a completed search.
+
+Do not bypass Google CAPTCHA or access restrictions.
+
+Do not search for or expose private credentials or sensitive personal information.
+
+## ENGINE 14 — THREAT INTELLIGENCE
+
+Integrate legitimate public threat intelligence feeds.
+
+Potential sources:
+
+- AlienVault OTX
+- URLhaus
+- AbuseIPDB
+- CISA KEV
+- Public security advisories
+- Other authorized threat intelligence providers
+
+Support:
+
+- Domain reputation
+- IP reputation
+- Public threat indicators
+- Known malicious infrastructure references
+- Relevant CVEs
+- Public threat-feed matches
+- Source-linked intelligence
+
+Clearly distinguish:
+
+- Confirmed feed match
+- Historical match
+- Unverified indicator
+- No matching record
+- Source unavailable
+
+Do not label an entire domain malicious simply because it shares infrastructure with another flagged domain.
+
+Respect API terms, rate limits, quotas, and credentials.
+
+## ENGINE 15 — EVIDENCE MANAGEMENT
+
+Create a centralized evidence management system.
+
+Every finding from every engine must have traceable evidence.
+
+Evidence fields should include:
+
+- Evidence ID
+- Investigation ID
+- Engine name
+- Finding type
+- Target
+- Source provider
+- Source URL
+- Original evidence
+- Normalized evidence
+- Collection timestamp
+- Detection method
+- Confidence
+- Verification status
+- Related entity
+- Related finding
+
+Maintain data provenance.
+
+Preserve relevant raw responses or safely minimized excerpts when legally and operationally appropriate.
+
+Do not store unnecessary sensitive personal information.
+
+Make evidence searchable and reusable by reports and graph relationships.
+
+## ENGINE 16 — REPORT GENERATION
+
+Upgrade the existing reporting backend without changing the report access workflow unnecessarily.
+
+Generate professional intelligence reports in:
+
+- PDF
+- HTML
+- JSON
+- DOCX
+
+Reports should contain:
+
+1. Executive Intelligence Summary
+2. Domain Intelligence
+3. Subdomain Inventory
+4. Email and Contact Intelligence
+5. Social Intelligence
+6. Historical Intelligence
+7. DNS Records and Security
+8. SSL and Security Analysis
+9. Technology Stack
+10. OWASP Mapping
+11. CVE Intelligence
+12. Threat Intelligence
+13. Relationship Graph
+14. Google Dorking
+15. Evidence Register
+16. Source Coverage
+17. Collection Limitations
+18. Investigation Timeline
+
+Use professional charts and visualizations:
+
+- Subdomain distribution
+- Technology distribution
+- DNS record distribution
+- Historical timeline
+- CVE severity distribution
+- Threat intelligence summary
+- Source coverage
+- Relationship network graph
+
+Charts must use real collected data.
+
+If data is unavailable, display the actual limitation rather than generating artificial values.
+
+Include:
+
+- Investigation ID
+- Target domain
+- Report generation timestamp
+- Collection period
+- Source references
+- Evidence references
+- Confidence explanations
+- Coverage statistics
+- Watermark and platform attribution
+
+---
+
+# 7. SOURCE REGISTRY AND DATA PROVIDER MANAGEMENT
+
+Build a centralized source registry.
+
+Every source must have:
+
+- Provider name
+- Engine assignment
+- Endpoint
+- Authentication requirement
+- API key requirement
+- Rate limit
+- Request timeout
+- Retry policy
+- Cache duration
+- Last successful request
+- Last failed request
+- Source status
+- Error information
+
+Credentials must be stored securely in backend environment variables.
+
+Never expose API keys in frontend code.
+
+Do not hardcode credentials.
+
+Make it possible to add new providers without rewriting the entire intelligence engine.
+
+Where practical, use source adapters with a consistent interface.
+
+### Source reliability
+
+A source may return:
+
+- Success
+- Partial
+- No Results
+- Rate Limited
+- Unavailable
+- Failed
+
+Do not treat a failed provider as an empty result.
+
+Do not claim a module is fully successful when its important sources failed.
+
+---
+
+# 8. STANDARDIZED INTELLIGENCE RESULT FORMAT
+
+All engines must return a consistent result structure.
+
+Use a structure equivalent to:
+
+{
+  "investigationId": "actual-investigation-id",
+  "target": "actual-domain",
+  "engine": "subdomain-intelligence",
+  "status": "completed",
+  "collectedAt": "actual-ISO-timestamp",
+  "results": [],
+  "summary": {
+    "totalFound": 0,
+    "verified": 0,
+    "unverified": 0,
+    "sourcesAttempted": 0,
+    "sourcesSuccessful": 0,
+    "sourcesFailed": 0
+  },
+  "coverage": {
+    "status": "partial",
+    "attemptedSources": [],
+    "successfulSources": [],
+    "failedSources": []
+  },
+  "errors": []
+}
+
+The example is a schema illustration, not production data.
+
+Never hardcode example values into real investigation responses.
+
+Use consistent status definitions:
+
+- Completed
+- Partial
+- Failed
+- Unavailable
+- Not Found
+- Not Assessable
+
+Distinguish Not Found from Unavailable.
+
+---
+
+# 9. DATA COLLECTION QUALITY AND PERFORMANCE
+
+Implement the following across all engines:
+
+- Bounded concurrency
+- Request timeouts
+- Retry with exponential backoff
+- Rate-limit awareness
+- Response validation
+- Pagination
+- Deduplication
+- Data normalization
+- Source attribution
+- Evidence persistence
+- Cache management
+- Job status tracking
+- Partial-result support
+- Error isolation
+
+One failing source must not stop other sources.
+
+One failing engine must not crash the entire investigation.
+
+Large investigations must support background processing.
+
+Avoid repeatedly fetching unchanged data when cached information remains valid.
+
+Use source-specific cache expiration policies.
+
+Track the difference between previously collected data and newly collected data.
+
+### Data quality metrics
+
+Track:
+
+- Total sources attempted
+- Successful sources
+- Failed sources
+- Total records collected
+- Verified records
+- Unverified records
+- Duplicate records removed
+- Collection duration
+- Source coverage
+- Last successful collection
+
+Do not fabricate a universal accuracy percentage.
+
+---
+
+# 10. MONGODB DATABASE INTEGRATION
+
+Inspect and extend the existing MongoDB schemas.
+
+Do not destroy existing collections or user investigation history.
+
+Use appropriate indexes.
+
+Support:
+
+- Users
+- GuestSessions
+- Investigations
+- InvestigationJobs
+- DomainIntelligence
+- WhoisRecords
+- DNSRecords
+- Subdomains
+- EmailRecords
+- ContactRecords
+- SocialProfiles
+- HistoricalRecords
+- SSLRecords
+- TechnologyFingerprints
+- OWASPFindings
+- DNSSecurityFindings
+- CVEFindings
+- ThreatIntelligence
+- GoogleDorks
+- Relationships
+- Evidence
+- Reports
+- SourceStatuses
+
+Add pagination and efficient query patterns.
+
+Store collection timestamps and source references.
+
+Avoid storing the same evidence repeatedly.
+
+Use versioned or migration-safe schema changes.
+
+---
+
+# 11. API INTEGRATION
+
+Preserve existing frontend API contracts whenever possible.
+
+If new endpoints are necessary, implement consistent endpoints for:
+
+- Investigation creation
+- Investigation status
+- Domain intelligence
+- Subdomain results
+- Contact intelligence
+- Social intelligence
+- Historical records
+- SSL information
+- Technology detection
+- OWASP findings
+- DNS security
+- CVE intelligence
+- Threat intelligence
+- Relationship graph
+- Evidence
+- Reports
+- Source health
+
+Support:
+
+- Pagination
+- Filtering
+- Sorting
+- Investigation-level access control
+- Partial-result responses
+- Clear error responses
+
+Do not break the existing frontend.
+
+If a contract must change, implement backward compatibility or update the integration carefully without changing the UI design.
+
+---
+
+# 12. SECURITY AND ETHICAL OSINT REQUIREMENTS
+
+This platform is intended for passive public-source intelligence collection.
+
+Implement:
+
+- SSRF protection
+- Private IP blocking
+- Localhost blocking
+- Cloud metadata endpoint blocking
+- DNS rebinding protection
+- Redirect validation
+- Domain scope validation
+- Crawl limits
+- Request rate limits
+- Secure session management
+- Input validation
+- Output sanitization
+- Safe file handling
+- API credential protection
+- Appropriate data retention
+
+Do not implement:
+
+- Unauthorized exploitation
+- Credential theft
+- Password harvesting
+- Authentication bypass
+- CAPTCHA bypass
+- Anti-bot evasion
+- Unauthorized port scanning
+- DDoS or amplification testing
+- DNS poisoning
+- Unauthorized zone transfer attempts
+- Access to private accounts or login-protected data
+
+Respect the terms of third-party data providers.
+
+---
+
+# 13. GUEST AND REGISTERED USER COMPATIBILITY
+
+Preserve the current guest-first product behavior.
+
+Guests should be able to submit a domain investigation and view available results under the existing rules.
+
+Registered users should retain access to:
+
+- Saved investigations
+- Previous investigation history
+- Report management
+- Full report downloads
+- Investigation comparisons where currently supported
+
+Do not introduce unnecessary repeated login requirements.
+
+Do not break existing authentication or session functionality.
+
+---
+
+# 14. ENGINE TESTING AND VERIFICATION
+
+Every engine must have independent tests.
+
+Implement:
+
+- Unit tests
+- Integration tests
+- Source adapter tests
+- API tests
+- Database persistence tests
+- Error-handling tests
+- Deduplication tests
+- Data validation tests
+- Regression tests
+
+Test with multiple domains:
+
+1. A domain with multiple publicly discoverable subdomains.
+2. A domain with publicly accessible About and Contact pages.
+3. A domain with multiple publicly linked social profiles.
+4. A domain with historical snapshots.
+5. A domain with observable DNS and SSL information.
+6. A domain with a recognizable technology stack.
+
+Use actual collected results.
+
+Do not use mock data to claim production functionality.
+
+Mock data is permitted only inside isolated automated tests.
+
+For each engine, provide a test report containing:
+
+- Test case
+- Source used
+- Request result
+- Data collected
+- Validation result
+- Database persistence result
+- API response result
+- Known limitations
+
+### Acceptance criteria
+
+The project is not complete until:
+
+- All 16 modules are connected to real backend engines.
+- Subdomain collection uses multiple sources.
+- About and Contact pages are discovered and parsed.
+- Public emails and social links are extracted with evidence.
+- Historical changes are compared rather than merely listed.
+- SSL and DNS information is evidence-backed.
+- Technology detection uses real fingerprints.
+- OWASP findings are properly classified.
+- CVE matching is version-aware.
+- Relationship graphs use real evidence.
+- Threat intelligence uses legitimate providers.
+- Reports contain real charts and real findings.
+- Source coverage and collection limitations are visible.
+- Existing frontend design remains intact.
+- Existing user data and functionality are preserved.
+- All critical regression tests pass.
+
+---
+
+# 15. DEVELOPMENT EXECUTION ORDER
+
+Work in this order:
+
+**Phase 1 — Existing Project Audit**
+
+Understand the current codebase and identify real causes of missing data.
+
+**Phase 2 — Shared Collection Infrastructure**
+
+Build or improve source adapters, orchestration, caching, retries, normalization, evidence, and persistence.
+
+**Phase 3 — High-Priority Intelligence Engines**
+
+Prioritize:
+
+1. Subdomain Intelligence
+2. Email / FQDN Intelligence
+3. Social Intelligence
+4. Historical Intelligence
+5. Domain Intelligence
+
+**Phase 4 — Security Intelligence**
+
+Improve:
+
+1. SSL & Security
+2. Technologies
+3. DNS Security
+4. OWASP Mapping
+5. CVE Intelligence
+6. Threat Intelligence
+
+**Phase 5 — Correlation and Search**
+
+Improve:
+
+1. Search & Dorks
+2. Google Dorking
+3. Relationship Graph
+4. Evidence Management
+
+**Phase 6 — Reporting**
+
+Upgrade report generation with real findings, charts, evidence, timelines, and source coverage.
+
+**Phase 7 — Full Integration and Regression Testing**
+
+Test the complete system from domain submission to report generation.
+
+---
+
+# 16. FINAL INSTRUCTIONS
+
+You must work directly on the existing project.
+
+Do not create an unrelated replacement project.
+
+Do not redesign the frontend.
+
+Do not delete working functionality.
+
+Do not fabricate intelligence.
+
+Do not create fake success states.
+
+Do not mark a source as operational without testing it.
+
+Do not claim an engine is complete without implementation and verification.
+
+Do not stop after writing documentation or generating a plan.
+
+Actually inspect, implement, integrate, and test the code.
+
+When implementation is complete, provide:
+
+1. Project audit findings
+2. Updated architecture
+3. Engines upgraded
+4. New data sources integrated
+5. Python workers introduced, if applicable
+6. Backend files modified
+7. Database changes
+8. API changes
+9. Test results
+10. Actual data collection examples
+11. Known source limitations
+12. Deployment instructions
+13. Environment variables required
+
+**FINAL PROJECT GOAL:**
+
+Transform the existing SoftInZa OSINT Aggregator into a significantly more capable, evidence-driven, multi-source, public-source domain and company intelligence aggregation platform.
+
+The existing website design must remain unchanged.
+
+The improvement must happen primarily inside the backend intelligence engines, collection processes, source integrations, data validation, storage, correlation, and reporting infrastructure.
+
+**Collect more real intelligence. Improve source coverage. Improve accuracy. Preserve evidence. Never invent data.**
