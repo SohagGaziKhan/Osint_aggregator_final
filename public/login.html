@@ -34,6 +34,14 @@
   .tabs button:hover, .go:hover { background: #b00000 !important; border-color: #b00000 !important; }
   label, p.sub, .hint, .foot, a { color: #000 !important; }
   input { background: #fff !important; color: #000 !important; border-color: #999 !important; }
+  /* Contrast guard: no same-colour text/background combinations. */
+  :root, html[data-theme="light"], html[data-theme="dark"] { color-scheme: light; }
+  body, .card, .tabs, p, label, .hint, .foot, .msg { color: #000 !important; }
+  .logo, .logo span { color: #b00000 !important; }
+  a { color: #b00000 !important; }
+  .tabs button, .tabs button.on, .go { background: #000 !important; color: #fff !important; border-color: #000 !important; }
+  input { background: #fff !important; color: #000 !important; }
+  ::placeholder { color: #555 !important; opacity: 1; }
 </style></head>
 <body><div class="box">
   <div class="logo">Soft<span>Inza</span> · OSINT</div><p class="sub">Sign in to run and save domain reports.</p>

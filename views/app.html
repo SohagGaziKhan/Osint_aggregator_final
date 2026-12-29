@@ -292,6 +292,32 @@
     .sidebar.open { transform: none; }
     .main { width: 100%; margin-left: 0; }
   }
+
+  /* Contrast guard: keep every textual surface readable in the monochrome theme. */
+  :root, html[data-theme="light"], html[data-theme="dark"] { color-scheme: light; }
+  body, .main, .view, .card, .section, .stat, .hero, .form, .notice, .loading,
+  .company-result, .rrow, .dork-item, .mod, .search-box, .summary-card, .sub-card,
+  .company-mark, .company-result .website-choice, details, table, td, th, li,
+  p, label, small, strong, code, summary { color: #000 !important; }
+  h1, h2, h3, h4, h5, h6, .logo, .sb-logo { color: #b00000 !important; }
+  h1 em { color: #b00000 !important; -webkit-text-fill-color: #b00000 !important; }
+  a, a:hover { color: #b00000 !important; }
+  .sb-link, .sb-link:hover { color: #000 !important; background: #fff !important; }
+  .sb-link.active, .sb-link.active:hover, button, button:hover, .btn, .btn:hover,
+  input[type="submit"], input[type="button"], .chip.on, .pill.on, .modetabs button.on,
+  .tabs button.on { color: #fff !important; background: #000 !important; border-color: #000 !important; }
+  button.ghost, .modetabs button:not(.on), .tabs button:not(.on) {
+    color: #fff !important; background: #000 !important; border-color: #000 !important;
+  }
+  input, select, textarea, option { color: #000 !important; background: #fff !important; }
+  ::placeholder { color: #555 !important; opacity: 1; }
+  .tag, .pill, .chip { color: #000 !important; background: #fff !important; border-color: #999 !important; }
+  .notice, .error, .fmsg, .src, .sk, .kv .k, .subtitle2, .section-intro,
+  .meta, .consent, .sb-sec, .sb-foot, footer, .dork-item code { color: #000 !important; opacity: 1; }
+  .tag.good, .tag.warn, .tag.info, .stat.bad .sv, .stat.warn .sv, .stat.ok .sv,
+  .mod.ok .ms, .mod.warn .ms, .mod.na .ms, .mod.loading .ms { color: #000 !important; }
+  .sb-logo span, .logo span { color: #b00000 !important; }
+  svg text { fill: #000; }
 </style>
 </head>
 <body>

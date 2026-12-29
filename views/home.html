@@ -51,6 +51,14 @@ h1,h2,h3,h4,h5,h6{color:#b00000!important}
 .btn:hover,.btn.ghost:hover,.launch button:hover,.ctl button:hover{background:#b00000!important;border-color:#b00000!important;color:#fff!important}
 .launch input{background:#fff!important;color:#000!important;border-color:#999!important}
 a{color:#b00000}
+/* Contrast guard for all landing-page text and controls. */
+:root{color-scheme:light}
+body,.card,.viz,.launch,section,footer,p,label,figcaption,li{color:#000!important}
+h1,h2,h3,h4,h5,h6{color:#b00000!important}
+a{color:#b00000!important}
+.btn,.btn.ghost,.launch button,.ctl button{background:#000!important;color:#fff!important;border-color:#000!important}
+.launch input{background:#fff!important;color:#000!important;border-color:#999!important}
+::placeholder{color:#555!important;opacity:1}
 </style></head><body>
 <header><div class="wrap"><a class="brand" href="/"><img id="logo" alt="" hidden><span id="brand">SoftInza OSINT</span></a>
 <nav aria-label="Primary"><a class="hide-sm" href="#features">Features</a><a class="hide-sm" href="#modules">Modules</a><a class="hide-sm" href="#how">How it works</a><a class="hide-sm" href="#contact">Contact</a><a href="/login">Optional sign in</a><a class="btn" href="/scan">Start as guest</a></nav></div></header>

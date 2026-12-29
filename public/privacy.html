@@ -12,6 +12,9 @@
     a{color:inherit;text-decoration:underline;text-underline-offset:3px}body{color:#000}
     .notice{border-left-color:var(--palette-light-accent)}
     @media (prefers-color-scheme:dark){body{background:var(--palette-dark-bg);color:#fff}.notice{background:var(--palette-dark-card);color:#fff}}
+    /* Keep policy text readable regardless of the system theme. */
+    html,body{background:#fff!important;color:#000!important}h1,h2,h3{color:#b00000!important}
+    a{color:#b00000!important}.notice{background:#fff!important;color:#000!important;border-color:#b00000!important}
   </style>
 </head>
 <body>
